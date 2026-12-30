@@ -1,6 +1,6 @@
 /**
- * VoltOS Companion App — Vehicle-ID + PIN Login Screen
- * Supports AVES-VN-2027-0001 / 202701 and AVES-VN-2027-0002 / 202702 quick demo selector,
+ * TDM EV Companion App — Vehicle Pairing & Auth Screen
+ * Supports TDM-VN-2027-0001 / 202701 and TDM-VN-2027-0002 / 202702 quick selector,
  * displays 401 attempts_remaining & 429 ACCOUNT_LOCKED countdowns, and offline demo fallback.
  */
 
@@ -15,8 +15,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { TdmMonogram } from '../components/TdmChrome';
 import { ApiError, VoltOsApiClient } from '../services/apiClient';
-import { VOLTOS_COLORS, VOLTOS_RADIUS, VOLTOS_SPACING } from '../theme/theme';
+import { TABULAR_NUMS, TDM_COLORS, TDM_RADIUS, TDM_SPACING } from '../theme/theme';
 import { DEMO_VEHICLES, type AuthSession, type DemoVehiclePreset } from '../types/voltos';
 
 export interface LoginScreenProps {
@@ -82,121 +83,142 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ apiClient, onLoginSucc
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={styles.brandHeader}>
-        <View style={styles.brandBadge}>
-          <Text style={styles.brandBadgeText}>VOLTOS • AVES VIETNAM</Text>
+      {/* Top Anodized Brand Bar */}
+      <View style={styles.brandBand}>
+        <TdmMonogram subtitle="EV INSTRUMENT" />
+        <View style={styles.titleBlock}>
+          <Text style={styles.eyebrow}>SECURE PAIRING</Text>
+          <Text style={styles.title}>Vehicle Access</Text>
+          <Text style={styles.subtitle}>
+            Authenticate with Vehicle ID and Pairing PIN for a strictly scoped HMAC-SHA256 session.
+          </Text>
         </View>
-        <Text style={styles.title}>Smart Cockpit Pairing</Text>
-        <Text style={styles.subtitle}>
-          Authenticate with your Vehicle ID & Pairing PIN to establish a strictly scoped HMAC-SHA256
-          session.
-        </Text>
       </View>
 
-      <View style={styles.sectionCard}>
-        <Text style={styles.sectionLabel}>QUICK DEMO VEHICLE SELECTOR</Text>
-        <View style={styles.presetRow}>
-          {DEMO_VEHICLES.map((preset) => {
+      {/* Demo Vehicle Selector Strip */}
+      <View style={styles.band}>
+        <Text style={styles.sectionLabel}>DEMO FLEET PRESETS</Text>
+        <View style={styles.presetGrid}>
+          {DEMO_VEHICLES.map((preset, index) => {
             const active = vehicleId.trim().toUpperCase() === preset.vehicle_id;
             return (
               <TouchableOpacity
                 key={preset.vehicle_id}
-                style={[styles.presetCard, active && styles.presetCardActive]}
+                style={[
+                  styles.presetCell,
+                  index > 0 && styles.presetCellDivider,
+                  active && styles.presetCellActive,
+                ]}
                 onPress={() => handleSelectDemo(preset)}
                 activeOpacity={0.8}
               >
+                <View style={[styles.presetTopRule, active && styles.presetTopRuleActive]} />
                 <Text style={[styles.presetModel, active && styles.presetModelActive]}>
                   {preset.model_name}
                 </Text>
                 <Text style={styles.presetId}>{preset.vehicle_id}</Text>
                 <Text style={styles.presetMeta}>
                   {preset.vehicle_class === 'ELECTRIC_MOPED'
-                    ? 'Moped ≤ 50 km/h'
-                    : 'Motorcycle ≤ 85 km/h'}
+                    ? 'MOPED · <= 50 KM/H'
+                    : 'MOTO · <= 85 KM/H'}
                 </Text>
-                <Text style={styles.presetPin}>PIN: {preset.pin}</Text>
+                <View style={styles.presetPinRow}>
+                  <Text style={styles.presetPinLabel}>PIN</Text>
+                  <Text style={[styles.presetPinValue, active && styles.presetPinActive]}>
+                    {preset.pin}
+                  </Text>
+                </View>
               </TouchableOpacity>
             );
           })}
         </View>
       </View>
 
-      <View style={styles.sectionCard}>
-        <Text style={styles.sectionLabel}>VEHICLE CREDENTIALS</Text>
+      {/* Credentials Form Ledger */}
+      <View style={styles.band}>
+        <Text style={styles.sectionLabel}>CREDENTIALS</Text>
 
-        <Text style={styles.inputLabel}>Vehicle ID</Text>
-        <TextInput
-          style={styles.input}
-          value={vehicleId}
-          onChangeText={(text) => {
-            setVehicleId(text.toUpperCase());
-            setErrorMsg(null);
-          }}
-          placeholder="AVES-VN-2027-0001"
-          placeholderTextColor={VOLTOS_COLORS.textMuted}
-          autoCapitalize="characters"
-          autoCorrect={false}
-        />
+        <View style={styles.fieldGroup}>
+          <Text style={styles.inputLabel}>VEHICLE ID</Text>
+          <TextInput
+            style={styles.input}
+            value={vehicleId}
+            onChangeText={(text) => {
+              setVehicleId(text.toUpperCase());
+              setErrorMsg(null);
+            }}
+            placeholder="TDM-VN-2027-0001"
+            placeholderTextColor={TDM_COLORS.textMuted}
+            autoCapitalize="characters"
+            autoCorrect={false}
+          />
+        </View>
 
-        <Text style={styles.inputLabel}>Pairing PIN</Text>
-        <TextInput
-          style={styles.input}
-          value={pin}
-          onChangeText={(text) => {
-            setPin(text.replace(/[^0-9]/g, ''));
-            setErrorMsg(null);
-          }}
-          placeholder="202701"
-          placeholderTextColor={VOLTOS_COLORS.textMuted}
-          keyboardType="number-pad"
-          secureTextEntry
-          maxLength={8}
-        />
+        <View style={styles.fieldGroup}>
+          <Text style={styles.inputLabel}>PAIRING PIN</Text>
+          <TextInput
+            style={styles.input}
+            value={pin}
+            onChangeText={(text) => {
+              setPin(text.replace(/[^0-9]/g, ''));
+              setErrorMsg(null);
+            }}
+            placeholder="202701"
+            placeholderTextColor={TDM_COLORS.textMuted}
+            keyboardType="number-pad"
+            secureTextEntry
+            maxLength={8}
+          />
+        </View>
 
-        <Text style={styles.inputLabel}>Cockpit Gateway URL</Text>
-        <TextInput
-          style={styles.input}
-          value={apiUrl}
-          onChangeText={setApiUrl}
-          placeholder="http://localhost:8080"
-          placeholderTextColor={VOLTOS_COLORS.textMuted}
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
+        <View style={styles.fieldGroup}>
+          <Text style={styles.inputLabel}>GATEWAY ENDPOINT</Text>
+          <TextInput
+            style={styles.input}
+            value={apiUrl}
+            onChangeText={setApiUrl}
+            placeholder="http://localhost:8080"
+            placeholderTextColor={TDM_COLORS.textMuted}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+        </View>
 
         <View style={styles.toggleRow}>
           <View style={styles.toggleTextWrap}>
-            <Text style={styles.toggleTitle}>Auto Offline Demo Fallback</Text>
+            <Text style={styles.toggleTitle}>Auto Offline Fallback</Text>
             <Text style={styles.toggleHint}>
-              Falls back to local simulator if gateway is unreachable
+              Use local simulator if vehicle gateway is unreachable
             </Text>
           </View>
           <Switch
             value={allowOfflineFallback}
             onValueChange={setAllowOfflineFallback}
-            trackColor={{ false: VOLTOS_COLORS.border, true: VOLTOS_COLORS.voltGreenBorder }}
-            thumbColor={allowOfflineFallback ? VOLTOS_COLORS.voltGreen : VOLTOS_COLORS.textSecondary}
+            trackColor={{ false: TDM_COLORS.borderStrong, true: TDM_COLORS.sageTealBorder }}
+            thumbColor={allowOfflineFallback ? TDM_COLORS.sageTeal : TDM_COLORS.textSecondary}
           />
         </View>
 
         <View style={styles.toggleRow}>
           <View style={styles.toggleTextWrap}>
-            <Text style={styles.toggleTitle}>Force Offline Demo Mode</Text>
-            <Text style={styles.toggleHint}>Preview app immediately without backend server</Text>
+            <Text style={styles.toggleTitle}>Force Offline Demo</Text>
+            <Text style={styles.toggleHint}>
+              Preview instrument telemetry without backend server
+            </Text>
           </View>
           <Switch
             value={forceOfflineDemo}
             onValueChange={setForceOfflineDemo}
-            trackColor={{ false: VOLTOS_COLORS.border, true: VOLTOS_COLORS.evCyanDark }}
-            thumbColor={forceOfflineDemo ? VOLTOS_COLORS.evCyan : VOLTOS_COLORS.textSecondary}
+            trackColor={{ false: TDM_COLORS.borderStrong, true: TDM_COLORS.vermilionBorder }}
+            thumbColor={forceOfflineDemo ? TDM_COLORS.vermilion : TDM_COLORS.textSecondary}
           />
         </View>
 
         {lockoutSeconds > 0 && (
           <View style={styles.lockoutBanner}>
-            <Text style={styles.lockoutTitle}>SECURITY LOCKOUT (HTTP 429)</Text>
+            <Text style={styles.lockoutTitle}>HTTP 429 · SECURITY LOCKOUT</Text>
             <Text style={styles.lockoutText}>
-              Brute-force protection active. Retry allowed in {lockoutSeconds}s.
+              Brute-force protection active. Retry in {lockoutSeconds}s.
             </Text>
           </View>
         )}
@@ -214,20 +236,20 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ apiClient, onLoginSucc
           ]}
           onPress={handleSubmit}
           disabled={loading || lockoutSeconds > 0}
-          activeOpacity={0.85}
+          activeOpacity={0.82}
         >
           {loading ? (
-            <ActivityIndicator color={VOLTOS_COLORS.bg} />
+            <ActivityIndicator color={TDM_COLORS.textPrimary} />
           ) : (
             <Text style={styles.submitButtonText}>
-              {forceOfflineDemo ? 'ENTER OFFLINE DEMO COCKPIT' : 'PAIR & SIGN IN'}
+              {forceOfflineDemo ? 'ENTER OFFLINE DEMO' : 'PAIR & SIGN IN'}
             </Text>
           )}
         </TouchableOpacity>
       </View>
 
       <Text style={styles.footerNote}>
-        Compliant with Luật TTATGTĐB 2024 • QCVN 14:2024 • QCVN 31:2026/BXD • PDPL 2025
+        LUẬT TTATGTĐB 2024 · QCVN 14:2024 · QCVN 31:2026/BXD · PDPL 2025
       </Text>
     </ScrollView>
   );
@@ -236,113 +258,150 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ apiClient, onLoginSucc
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: VOLTOS_COLORS.bg,
+    backgroundColor: TDM_COLORS.bg,
   },
   content: {
-    padding: VOLTOS_SPACING.lg,
-    paddingBottom: 40,
+    paddingBottom: 36,
   },
-  brandHeader: {
-    marginTop: 12,
-    marginBottom: VOLTOS_SPACING.lg,
+  brandBand: {
+    paddingHorizontal: TDM_SPACING.lg,
+    paddingTop: TDM_SPACING.lg,
+    paddingBottom: TDM_SPACING.lg,
+    backgroundColor: TDM_COLORS.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
   },
-  brandBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: VOLTOS_COLORS.voltGreenDark,
-    borderColor: VOLTOS_COLORS.voltGreenBorder,
-    borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    marginBottom: 10,
+  titleBlock: {
+    marginTop: 22,
   },
-  brandBadgeText: {
-    color: VOLTOS_COLORS.voltGreen,
-    fontSize: 11,
+  eyebrow: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.vermilion,
+    fontSize: 10,
     fontWeight: '700',
-    letterSpacing: 1.2,
+    letterSpacing: 1.4,
+    marginBottom: 4,
   },
   title: {
-    color: VOLTOS_COLORS.textPrimary,
-    fontSize: 28,
-    fontWeight: '800',
+    color: TDM_COLORS.textPrimary,
+    fontSize: 30,
+    fontWeight: '600',
+    letterSpacing: -0.6,
     marginBottom: 6,
   },
   subtitle: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 14,
-    lineHeight: 20,
+    color: TDM_COLORS.textSecondary,
+    fontSize: 13,
+    lineHeight: 19,
   },
-  sectionCard: {
-    backgroundColor: VOLTOS_COLORS.surface,
-    borderRadius: VOLTOS_RADIUS.lg,
-    borderWidth: 1,
-    borderColor: VOLTOS_COLORS.border,
-    padding: VOLTOS_SPACING.md,
-    marginBottom: VOLTOS_SPACING.md,
+  band: {
+    paddingHorizontal: TDM_SPACING.lg,
+    paddingVertical: TDM_SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
   },
   sectionLabel: {
-    color: VOLTOS_COLORS.textMuted,
+    color: TDM_COLORS.textMuted,
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     letterSpacing: 1.1,
-    marginBottom: 12,
+    marginBottom: 10,
   },
-  presetRow: {
+  presetGrid: {
     flexDirection: 'row',
-    gap: 10,
-  },
-  presetCard: {
-    flex: 1,
-    backgroundColor: VOLTOS_COLORS.surfaceElevated,
-    borderRadius: VOLTOS_RADIUS.md,
     borderWidth: 1,
-    borderColor: VOLTOS_COLORS.border,
-    padding: 12,
+    borderColor: TDM_COLORS.border,
+    borderRadius: TDM_RADIUS.sm,
+    backgroundColor: TDM_COLORS.surface,
+    overflow: 'hidden',
   },
-  presetCardActive: {
-    borderColor: VOLTOS_COLORS.voltGreen,
-    backgroundColor: VOLTOS_COLORS.voltGreenDark,
+  presetCell: {
+    flex: 1,
+    padding: 12,
+    position: 'relative',
+  },
+  presetCellDivider: {
+    borderLeftWidth: 1,
+    borderLeftColor: TDM_COLORS.border,
+  },
+  presetCellActive: {
+    backgroundColor: TDM_COLORS.surfaceElevated,
+  },
+  presetTopRule: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 2,
+    backgroundColor: 'transparent',
+  },
+  presetTopRuleActive: {
+    backgroundColor: TDM_COLORS.vermilion,
   },
   presetModel: {
-    color: VOLTOS_COLORS.textPrimary,
+    color: TDM_COLORS.textPrimary,
     fontSize: 14,
-    fontWeight: '700',
-    marginBottom: 2,
+    fontWeight: '600',
+    marginBottom: 3,
   },
   presetModelActive: {
-    color: VOLTOS_COLORS.voltGreen,
+    color: TDM_COLORS.white,
   },
   presetId: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 11,
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textSecondary,
+    fontSize: 10,
     fontWeight: '600',
     marginBottom: 4,
   },
   presetMeta: {
-    color: VOLTOS_COLORS.textMuted,
-    fontSize: 11,
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textMuted,
+    fontSize: 9,
+    letterSpacing: 0.4,
   },
-  presetPin: {
-    color: VOLTOS_COLORS.evCyan,
+  presetPinRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 10,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: TDM_COLORS.border,
+  },
+  presetPinLabel: {
+    color: TDM_COLORS.textMuted,
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+  },
+  presetPinValue: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textSecondary,
     fontSize: 11,
     fontWeight: '700',
-    marginTop: 6,
+  },
+  presetPinActive: {
+    color: TDM_COLORS.vermilion,
+  },
+  fieldGroup: {
+    marginBottom: 12,
   },
   inputLabel: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 12,
+    color: TDM_COLORS.textSecondary,
+    fontSize: 11,
     fontWeight: '600',
+    letterSpacing: 0.9,
     marginBottom: 6,
-    marginTop: 8,
   },
   input: {
-    backgroundColor: VOLTOS_COLORS.surfaceElevated,
-    borderColor: VOLTOS_COLORS.border,
+    ...TABULAR_NUMS,
+    backgroundColor: TDM_COLORS.surface,
+    borderColor: TDM_COLORS.borderStrong,
     borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.sm,
-    color: VOLTOS_COLORS.textPrimary,
-    fontSize: 15,
+    borderRadius: TDM_RADIUS.sm,
+    color: TDM_COLORS.textPrimary,
+    fontSize: 14,
     paddingHorizontal: 12,
     paddingVertical: 11,
   },
@@ -350,76 +409,84 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 14,
-    paddingTop: 10,
+    paddingVertical: 12,
     borderTopWidth: 1,
-    borderTopColor: VOLTOS_COLORS.border,
+    borderTopColor: TDM_COLORS.border,
   },
   toggleTextWrap: {
     flex: 1,
     paddingRight: 12,
   },
   toggleTitle: {
-    color: VOLTOS_COLORS.textPrimary,
+    color: TDM_COLORS.textPrimary,
     fontSize: 13,
     fontWeight: '600',
   },
   toggleHint: {
-    color: VOLTOS_COLORS.textMuted,
+    color: TDM_COLORS.textMuted,
     fontSize: 11,
     marginTop: 2,
   },
   errorBanner: {
-    backgroundColor: VOLTOS_COLORS.dangerDark,
-    borderColor: VOLTOS_COLORS.dangerBorder,
+    backgroundColor: TDM_COLORS.isoRedDark,
+    borderColor: TDM_COLORS.isoRedBorder,
+    borderLeftWidth: 3,
+    borderLeftColor: TDM_COLORS.isoRed,
     borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.sm,
+    borderRadius: TDM_RADIUS.xs,
     padding: 12,
-    marginTop: 14,
+    marginTop: 10,
   },
   errorText: {
-    color: '#FCA5A5',
-    fontSize: 13,
+    color: TDM_COLORS.isoRedText,
+    fontSize: 12,
     fontWeight: '600',
   },
   lockoutBanner: {
-    backgroundColor: VOLTOS_COLORS.amberDark,
-    borderColor: VOLTOS_COLORS.amber,
+    backgroundColor: TDM_COLORS.isoAmberDark,
+    borderColor: TDM_COLORS.isoAmberBorder,
+    borderLeftWidth: 3,
+    borderLeftColor: TDM_COLORS.isoAmber,
     borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.sm,
+    borderRadius: TDM_RADIUS.xs,
     padding: 12,
-    marginTop: 14,
+    marginTop: 10,
   },
   lockoutTitle: {
-    color: VOLTOS_COLORS.amber,
-    fontSize: 12,
-    fontWeight: '800',
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.isoAmberText,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.7,
     marginBottom: 2,
   },
   lockoutText: {
-    color: VOLTOS_COLORS.textPrimary,
-    fontSize: 13,
+    color: TDM_COLORS.textPrimary,
+    fontSize: 12,
   },
   submitButton: {
-    backgroundColor: VOLTOS_COLORS.voltGreen,
-    borderRadius: VOLTOS_RADIUS.md,
+    backgroundColor: TDM_COLORS.vermilion,
+    borderRadius: TDM_RADIUS.sm,
     paddingVertical: 14,
     alignItems: 'center',
-    marginTop: 18,
+    marginTop: 16,
   },
   submitButtonDisabled: {
-    opacity: 0.55,
+    opacity: 0.45,
   },
   submitButtonText: {
-    color: VOLTOS_COLORS.bg,
-    fontSize: 14,
+    color: TDM_COLORS.textPrimary,
+    fontSize: 12,
     fontWeight: '800',
-    letterSpacing: 0.8,
+    letterSpacing: 1.4,
   },
   footerNote: {
-    color: VOLTOS_COLORS.textMuted,
-    fontSize: 11,
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textMuted,
+    fontSize: 9,
+    letterSpacing: 0.7,
     textAlign: 'center',
-    marginTop: 8,
+    paddingHorizontal: TDM_SPACING.lg,
+    marginTop: TDM_SPACING.md,
   },
 });

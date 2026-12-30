@@ -105,9 +105,9 @@ Designed with **zero heavy external dependencies** (C++17 STL + POSIX sockets + 
 
 ### 2.4 `mobile-app/` — React Native (Expo + TypeScript) Companion App
 * **Sub-components:**
-  - `AuthScreen`: Vehicle-ID + PIN login (`AVES-VN-2027-0001` / PIN `202701`, plus second demo vehicle `AVES-VN-2027-0002` to demonstrate strict per-vehicle isolation!).
+  - `AuthScreen`: Vehicle-ID + PIN login (`TDM-VN-2027-0001` / PIN `202701`, plus second demo vehicle `TDM-VN-2027-0002` to demonstrate strict per-vehicle isolation!).
   - `VehicleTab`: Live WebSocket telemetry, Smart Key Lock/Unlock button, Anti-theft vibration alert banner, BMS fault alert, AI Range & SOH cards.
-  - `NavigationTab`: `MapProviderAdapter` wrapping **Google Maps** (`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`) with automatic fallback to **Hanoi LEZ & AVES Swap Station** interactive route simulator; streams live Turn-by-Turn maneuvers to `POST /api/v1/navigation/tbt`.
+  - `NavigationTab`: `MapProviderAdapter` wrapping **Google Maps** (`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`) with automatic fallback to **Hanoi LEZ & TDM Swap Station** interactive route simulator; streams live Turn-by-Turn maneuvers to `POST /api/v1/navigation/tbt`.
   - `WarrantyTab`: Digital e-Warranty Card (VIN, Chassis/Motor No., Battery Serial, Expiry countdown), ODO-based maintenance timeline (`1,000 km`, `5,000 km`, `10,000 km`), service history, and interactive warranty/rescue ticket submission (`POST /api/v1/warranty/claim`).
   - `ProfileTab`: Legal EV classification badge (`Luật TTATGTĐB 2024`), OS/Firmware versions, trip summary, and **PDPL 2025 Privacy Switches** (`POST /api/v1/privacy`).
 

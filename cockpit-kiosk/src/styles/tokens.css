@@ -1,153 +1,135 @@
 :root {
-  --font-sans: 'Inter', 'SF Pro Display', 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
-  --font-mono: 'JetBrains Mono', 'SF Mono', 'Roboto Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-sans: 'Inter', 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
-  /* ISO 2575 Safety & Tell-Tale Colors (OLED Night Defaults) */
-  --iso-green: #22c55e;
-  --iso-green-glow: rgba(34, 197, 94, 0.35);
-  --iso-blue: #38bdf8;
-  --iso-blue-glow: rgba(56, 189, 248, 0.38);
-  --iso-amber: #f59e0b;
-  --iso-amber-glow: rgba(245, 158, 11, 0.35);
-  --iso-red: #ef4444;
-  --iso-red-glow: rgba(239, 68, 68, 0.42);
-  --regen-green: #10b981;
-  --regen-green-soft: rgba(16, 185, 129, 0.16);
+  /* ISO 2575 Mandatory Safety Tell-Tales (Never Altered) */
+  --iso-red: #dc2626;
+  --iso-amber: #d97706;
+  --iso-green: #16a34a;
+  --iso-blue: #2563eb;
 
-  /* Radii & Motion */
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-pill: 999px;
-  --ease-automotive: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Industrial Hardware Radii & Motion */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --ease-instrument: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ==========================================================================
-   OLED NIGHT MODE (#070B12 deep obsidian + high-luminance instruments)
+   NIGHT MODE — Matte Anodized Graphite (Cockpit Default)
    ========================================================================== */
 .cockpit-shell[data-theme='night'] {
-  --bg-canvas: #070b12;
-  --bg-surface: #0e1522;
-  --bg-surface-elevated: #141e30;
-  --bg-surface-subtle: rgba(255, 255, 255, 0.035);
-  --bg-bar: rgba(11, 17, 29, 0.92);
-  --border-hairline: rgba(148, 163, 184, 0.14);
-  --border-strong: rgba(148, 163, 184, 0.26);
+  --bg-canvas: #0e1013;
+  --bg-surface: #14171c;
+  --bg-elevated: #1b1f26;
+  --border-hairline: #262b34;
+  --border-strong: #363d49;
 
-  --text-primary: #f4f8fc;
-  --text-secondary: #98abc4;
-  --text-muted: #647892;
+  --text-primary: #f2f1ec;
+  --text-secondary: #9ca3af;
+  --text-muted: #626975;
 
-  --gauge-track: rgba(148, 163, 184, 0.16);
-  --gauge-tick: rgba(148, 163, 184, 0.34);
-  --gauge-inner-ring: rgba(255, 255, 255, 0.05);
-  --shadow-panel: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --brand-vermilion: #e8501a;
+  --regen-teal: #18a97c;
 
-  --lez-bg: rgba(16, 185, 129, 0.14);
-  --lez-text: #34d399;
-  --lez-border: rgba(52, 211, 153, 0.32);
+  --gauge-track: #22262e;
+  --gauge-tick: #454c58;
+  --gauge-tick-major: #8a92a0;
+  --gauge-inner-ring: #20242c;
 
-  --warn-bg: rgba(245, 158, 11, 0.15);
-  --warn-text: #fbbf24;
-  --warn-border: rgba(251, 191, 36, 0.35);
+  --lez-bg: rgba(24, 169, 124, 0.1);
+  --lez-text: #18a97c;
+  --lez-border: rgba(24, 169, 124, 0.35);
 
-  --danger-bg: rgba(239, 68, 68, 0.16);
+  --warn-bg: rgba(217, 119, 6, 0.12);
+  --warn-text: #f59e0b;
+  --warn-border: rgba(217, 119, 6, 0.42);
+
+  --danger-bg: rgba(220, 38, 38, 0.14);
   --danger-text: #f87171;
-  --danger-border: rgba(248, 113, 113, 0.4);
+  --danger-border: rgba(220, 38, 38, 0.48);
+
+  --cell-empty: #1f242c;
 }
 
 /* ==========================================================================
-   HIGH-CONTRAST DAYLIGHT MODE (#F4F7FA crisp sunlight legibility for Vietnam sun)
+   DAYLIGHT MODE — Matte Paper LCD (Vietnam Noon Sun Legibility)
    ========================================================================== */
 .cockpit-shell[data-theme='day'] {
-  --bg-canvas: #f4f7fa;
-  --bg-surface: #ffffff;
-  --bg-surface-elevated: #e9eff6;
-  --bg-surface-subtle: rgba(15, 23, 42, 0.04);
-  --bg-bar: rgba(255, 255, 255, 0.94);
-  --border-hairline: rgba(15, 23, 42, 0.12);
-  --border-strong: rgba(15, 23, 42, 0.24);
+  --bg-canvas: #ecebe6;
+  --bg-surface: #f7f6f2;
+  --bg-elevated: #e6e4dd;
+  --border-hairline: #d1cfc6;
+  --border-strong: #b4b1a6;
 
-  --text-primary: #09111f;
-  --text-secondary: #33455c;
-  --text-muted: #56687f;
+  --text-primary: #111317;
+  --text-secondary: #4a4f59;
+  --text-muted: #6f747e;
 
-  --gauge-track: rgba(15, 23, 42, 0.12);
-  --gauge-tick: rgba(15, 23, 42, 0.32);
-  --gauge-inner-ring: rgba(15, 23, 42, 0.06);
-  --shadow-panel: 0 4px 16px rgba(15, 23, 42, 0.07), 0 1px 2px rgba(15, 23, 42, 0.05);
+  --brand-vermilion: #c83f0e;
+  --regen-teal: #0d7a58;
 
-  --iso-green: #15803d;
-  --iso-green-glow: rgba(21, 128, 61, 0.22);
-  --iso-blue: #1d4ed8;
-  --iso-blue-glow: rgba(29, 78, 216, 0.22);
-  --iso-amber: #b45309;
-  --iso-amber-glow: rgba(180, 83, 9, 0.22);
-  --iso-red: #dc2626;
-  --iso-red-glow: rgba(220, 38, 38, 0.25);
-  --regen-green: #059669;
-  --regen-green-soft: rgba(5, 150, 105, 0.12);
+  --gauge-track: #dfddd4;
+  --gauge-tick: #9c9b92;
+  --gauge-tick-major: #4a4f59;
+  --gauge-inner-ring: #dcdad1;
 
-  --lez-bg: #dcfce7;
-  --lez-text: #166534;
-  --lez-border: rgba(22, 101, 52, 0.28);
+  --lez-bg: rgba(13, 122, 88, 0.08);
+  --lez-text: #0d7a58;
+  --lez-border: rgba(13, 122, 88, 0.34);
 
-  --warn-bg: #fef3c7;
+  --warn-bg: rgba(217, 119, 6, 0.1);
   --warn-text: #92400e;
-  --warn-border: rgba(146, 64, 14, 0.3);
+  --warn-border: rgba(180, 83, 9, 0.38);
 
-  --danger-bg: #fee2e2;
+  --danger-bg: rgba(220, 38, 38, 0.09);
   --danger-text: #b91c1c;
-  --danger-border: rgba(185, 28, 28, 0.32);
+  --danger-border: rgba(220, 38, 38, 0.38);
+
+  --cell-empty: #dedcd3;
 }
 
 /* ==========================================================================
-   DYNAMIC DRIVE MODE PALETTES (ECO / NORMAL / SPORT)
+   DRIVE MODE ACCENTS (ECO = Sage Teal, NORMAL = Optical Slate, SPORT = Vermilion)
    ========================================================================== */
 .cockpit-shell[data-drive-mode='ECO'][data-theme='night'] {
-  --mode-accent: #10b981;
-  --mode-accent-secondary: #34d399;
-  --mode-accent-soft: rgba(16, 185, 129, 0.16);
-  --mode-accent-glow: rgba(16, 185, 129, 0.26);
-  --mode-ambient-bg: radial-gradient(circle at 50% 44%, rgba(16, 185, 129, 0.14), transparent 58%);
+  --mode-accent: #18a97c;
+  --mode-accent-fg: #0e1013;
+  --mode-accent-tint: rgba(24, 169, 124, 0.12);
+  --mode-accent-border: rgba(24, 169, 124, 0.45);
 }
 
 .cockpit-shell[data-drive-mode='ECO'][data-theme='day'] {
-  --mode-accent: #059669;
-  --mode-accent-secondary: #10b981;
-  --mode-accent-soft: rgba(5, 150, 105, 0.13);
-  --mode-accent-glow: rgba(5, 150, 105, 0.18);
-  --mode-ambient-bg: radial-gradient(circle at 50% 44%, rgba(5, 150, 105, 0.08), transparent 58%);
+  --mode-accent: #0d7a58;
+  --mode-accent-fg: #f7f6f2;
+  --mode-accent-tint: rgba(13, 122, 88, 0.1);
+  --mode-accent-border: rgba(13, 122, 88, 0.4);
 }
 
 .cockpit-shell[data-drive-mode='NORMAL'][data-theme='night'] {
-  --mode-accent: #0ea5e9;
-  --mode-accent-secondary: #38bdf8;
-  --mode-accent-soft: rgba(14, 165, 233, 0.16);
-  --mode-accent-glow: rgba(56, 189, 248, 0.28);
-  --mode-ambient-bg: radial-gradient(circle at 50% 44%, rgba(14, 165, 233, 0.15), transparent 58%);
+  --mode-accent: #e6e8ec;
+  --mode-accent-fg: #0e1013;
+  --mode-accent-tint: rgba(230, 232, 236, 0.1);
+  --mode-accent-border: rgba(230, 232, 236, 0.38);
 }
 
 .cockpit-shell[data-drive-mode='NORMAL'][data-theme='day'] {
-  --mode-accent: #0284c7;
-  --mode-accent-secondary: #0ea5e9;
-  --mode-accent-soft: rgba(2, 132, 199, 0.13);
-  --mode-accent-glow: rgba(2, 132, 199, 0.18);
-  --mode-ambient-bg: radial-gradient(circle at 50% 44%, rgba(2, 132, 199, 0.08), transparent 58%);
+  --mode-accent: #16191f;
+  --mode-accent-fg: #f7f6f2;
+  --mode-accent-tint: rgba(22, 25, 31, 0.08);
+  --mode-accent-border: rgba(22, 25, 31, 0.35);
 }
 
 .cockpit-shell[data-drive-mode='SPORT'][data-theme='night'] {
-  --mode-accent: #f43f5e;
-  --mode-accent-secondary: #f59e0b;
-  --mode-accent-soft: rgba(244, 63, 94, 0.18);
-  --mode-accent-glow: rgba(244, 63, 94, 0.3);
-  --mode-ambient-bg: radial-gradient(circle at 50% 44%, rgba(244, 63, 94, 0.16), transparent 58%);
+  --mode-accent: #e8501a;
+  --mode-accent-fg: #f2f1ec;
+  --mode-accent-tint: rgba(232, 80, 26, 0.14);
+  --mode-accent-border: rgba(232, 80, 26, 0.5);
 }
 
 .cockpit-shell[data-drive-mode='SPORT'][data-theme='day'] {
-  --mode-accent: #dc2626;
-  --mode-accent-secondary: #d97706;
-  --mode-accent-soft: rgba(220, 38, 38, 0.13);
-  --mode-accent-glow: rgba(220, 38, 38, 0.18);
-  --mode-ambient-bg: radial-gradient(circle at 50% 44%, rgba(220, 38, 38, 0.08), transparent 58%);
+  --mode-accent: #c83f0e;
+  --mode-accent-fg: #f7f6f2;
+  --mode-accent-tint: rgba(200, 63, 14, 0.1);
+  --mode-accent-border: rgba(200, 63, 14, 0.45);
 }

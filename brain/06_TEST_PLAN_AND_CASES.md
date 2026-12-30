@@ -9,9 +9,9 @@
 
 | ID | Test Case | Expected Strict Behavior |
 | :--- | :--- | :--- |
-| `TC-AUTH-01` | Valid login with `AVES-VN-2027-0001` + PIN `202701` | `200 OK`, returns valid HMAC token, matching `vehicle_id`, `vin`, `owner_name`. |
+| `TC-AUTH-01` | Valid login with `TDM-VN-2027-0001` + PIN `202701` | `200 OK`, returns valid HMAC token, matching `vehicle_id`, `vin`, `owner_name`. |
 | `TC-AUTH-02` | Invalid PIN for existing Vehicle ID | `401 Unauthorized`, `attempts_remaining` decremented. |
-| `TC-AUTH-03` | Non-existent Vehicle ID (`AVES-FAKE-9999`) | `401 Unauthorized` (`INVALID_CREDENTIALS`). |
+| `TC-AUTH-03` | Non-existent Vehicle ID (`TDM-FAKE-9999`) | `401 Unauthorized` (`INVALID_CREDENTIALS`). |
 | `TC-AUTH-04` | Brute-force lockout (5 consecutive wrong PINs) | 5th/6th attempt returns `429 Too Many Requests` (`ACCOUNT_LOCKED`) with `retry_after_sec > 0`. |
 | `TC-AUTH-05` | Cross-vehicle access attempt (token of `0001` calls command/TBT for `0002`) | `403 Forbidden` (`VEHICLE_SCOPE_MISMATCH`). |
 | `TC-AUTH-06` | Tampered HMAC token signature or missing `Authorization` header | `401 Unauthorized`. |
@@ -88,7 +88,7 @@
 | :--- | :--- | :--- |
 | `TC-APP-01` | TypeScript strict check (`tsc --noEmit`) | 0 errors across all screens, navigation, hooks, and services. |
 | `TC-APP-02` | Vehicle-ID + PIN Login flow & validation | Rejects empty/malformed Vehicle ID; authenticates against API client; persists session & supports logout. |
-| `TC-APP-03` | MapProviderAdapter (Google Maps + VN Hanoi Fallback) | Uses Google Directions endpoint when API key present; falls back cleanly to Hanoi LEZ + AVES Swap Station routes when key absent; produces valid TBT payload. |
+| `TC-APP-03` | MapProviderAdapter (Google Maps + VN Hanoi Fallback) | Uses Google Directions endpoint when API key present; falls back cleanly to Hanoi LEZ + TDM Swap Station routes when key absent; produces valid TBT payload. |
 | `TC-APP-04` | e-Warranty & Maintenance Milestone logic | Accurately calculates remaining warranty days, next ODO maintenance milestone (`1,000 / 5,000 / 10,000 km`), and submits warranty/rescue claims. |
 | `TC-APP-05` | PDPL 2025 Privacy controls & Vehicle Commands | Syncs privacy consent toggles and lock/unlock commands scoped to authenticated `vehicle_id`. |
 
@@ -110,7 +110,7 @@
 | :--- | :--- | :--- |
 | `TC-E2E-01` | Full live stack startup (`voltos_core` + `simulator` + `inference_daemon`) | All 3 processes start cleanly; `/api/v1/health` reports `OK`, `compliance_verified: true`, `ai_status: "LIVE"`. |
 | `TC-E2E-02` | End-to-end CAN → C++ → AI → WebSocket Cockpit pipeline | Simulator sends CAN frames → C++ decodes with QCVN bias → AI predicts ONNX range/anomaly → Cockpit WS receives live JSON with `ai.status == "LIVE"`. |
-| `TC-E2E-03` | End-to-end Vehicle-ID Auth → TBT Navigation → Cockpit WS | App logs in as `AVES-VN-2027-0001`, sends Google Maps TBT packet → Cockpit WS immediately reflects `navigation.active == true` & `in_lez_zone == true`; cross-vehicle token (`0002`) rejected with `403`. |
+| `TC-E2E-03` | End-to-end Vehicle-ID Auth → TBT Navigation → Cockpit WS | App logs in as `TDM-VN-2027-0001`, sends Google Maps TBT packet → Cockpit WS immediately reflects `navigation.active == true` & `in_lez_zone == true`; cross-vehicle token (`0002`) rejected with `403`. |
 | `TC-E2E-04` | End-to-end Fault Injection → Critical Alert on Cockpit & Mobile WS | Fault Injector triggers `OVERHEAT` (62°C) → Cockpit & Mobile WS receive `BMS_OVERHEAT` & `CRITICAL_FAULT` within `< 500 ms`. |
 | `TC-E2E-05` | End-to-end Watchdog Kill & Recovery | Kill `inference_daemon` → wait 3.5s → `/api/v1/health` transitions to `ai_status: "DEGRADED"` with fallback active → restart `inference_daemon` → recovers to `ai_status: "LIVE"`. |
 | `TC-E2E-06` | End-to-end Warranty Claim & PDPL Privacy persistence | Authenticated app fetches e-Warranty, submits claim (`201`), updates privacy consent (`200`), reads back persisted values. |

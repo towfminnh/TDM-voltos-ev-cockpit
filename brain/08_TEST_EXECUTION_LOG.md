@@ -70,7 +70,7 @@
   - `TC-LINUX-03`: `docker-compose.yml` & all 3 Dockerfiles verified.
   - `TC-E2E-01`: Live stack (`voltos_core` + `simulator` + `inference_daemon`) healthy & `ai_status: "LIVE"`, `compliance_verified: true`.
   - `TC-E2E-02`: Live CAN → C++ QCVN bias (`v_act=6.5` → `v_disp=7`, `motion_locked=True`) → ONNX AI (`dynamic_range=61.1 km`, `latency=0.200 ms`) → Cockpit WS verified.
-  - `TC-E2E-03`: Vehicle-ID Auth (`AVES-VN-2027-0001`/`0002`) + Cross-vehicle `403` + Legal speed-limit tamper `403` + Google Maps TBT (`Phố Huế`, `in_lez_zone=True`) → Cockpit WS verified.
+  - `TC-E2E-03`: Vehicle-ID Auth (`TDM-VN-2027-0001`/`0002`) + Cross-vehicle `403` + Legal speed-limit tamper `403` + Google Maps TBT (`Phố Huế`, `in_lez_zone=True`) → Cockpit WS verified.
   - `TC-E2E-04`: `OVERHEAT` (62°C) fault propagated to Cockpit & Mobile WS in **`25.1 ms`** (`state=CRITICAL_FAULT`).
   - `TC-E2E-05`: Watchdog detected `voltos_ai` kill (`>3s` → `DEGRADED` linear fallback) and auto-recovered to `LIVE`.
   - `TC-E2E-06`: e-Warranty claim (`CLM-2027-0001`) & PDPL 2025 privacy toggles persisted.
@@ -85,3 +85,16 @@
   3. `/api/v1/sim/control` & `/api/v1/internal/ai-update` bind to `0.0.0.0:8080` without internal token/loopback restriction; no TLS/HTTPS yet; `hmac_secret_` regenerates on reboot; warranty claims are in-memory (no SQLite/PostgreSQL persistence).
   4. `edge-ai-python` ONNX models are trained on synthetic physics data (`seed=42`), not real road telemetry.
 - **Recommended Scale Path for 500+ Users/Vehicles:** Move fleet API, auth, warranty, and telemetry fan-out to a dedicated cloud backend (Go/FastAPI/Node + MQTT broker + PostgreSQL/TimescaleDB behind Nginx/TLS), keeping `voltos_core` lightweight per-vehicle.
+
+### Iteration 5 — TDM Full Rebrand & Precision Instrument UI Redesign (`2026-12-30 10:08 UTC`) — **100% PASS**
+- **Design System:** Created `DESIGN.md` ("TDM Precision Instrument" — Dieter Rams / Polestar / BMW CE 04 matte anodized graphite `#0E1013`, daylight paper LCD `#ECEBE6`/`#F7F6F2`, TDM Signal Vermilion `#E8501A`, Sage Teal `#18A97C`, zero glow/blur/emojis, flat `1px` architectural hairlines).
+- **Rebrand:** Replaced all legacy brand references across 41 files with **TDM** (`TDM-VN-2027-0001`/`0002`, `RLVTD2027HN...`, `TDM Nova S1`/`Pro`, `TDM Swap Station`) and recomputed `config/vehicle_profile.sha256` (`9227333ea4d52ca4cdb384dad7f438feaaa6948644e7797b6a0439112dfb3ec0`).
+- **UI Audit:** Confirmed **0** `feGaussianBlur`, **0** `arcGlow`, **0** `radial-gradient`, **0** `box-shadow`, **0** emoji chrome icons, **0** `#00E676` neon green, and **`CLEAN: ZERO STANDALONE AVES BRAND MENTIONS`**.
+- **Master Verification (`./scripts/run_all_tests.sh`):**
+  - `core-cpp` CTest: `PASS` (24/24, `0.13s`)
+  - `edge-ai-python` Pytest: `PASS` (23/23, `1.55s`)
+  - `cockpit-kiosk` TSC + Vitest + Vite: `PASS` (0 TS errors, 10/10, `dist/assets/index-*.js` `186.16 kB`)
+  - `mobile-app` TSC + Vitest: `PASS` (0 TS errors, 18/18, `569ms`)
+  - `TC-LINUX-01..03`: `PASS` (3/3)
+  - `TC-E2E-01..06`: `PASS` (6/6; `vehicle_id=TDM-VN-2027-0001`, `OVERHEAT` alert propagation `25.2 ms`, Watchdog recovery verified)
+- **Final Verdict:** **49 / 49 Test Cases PASSED (100%).**

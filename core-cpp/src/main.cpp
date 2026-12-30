@@ -103,7 +103,7 @@ int main(int argc, char* argv[]) {
     }
 
     std::cout << "============================================================\n"
-              << "  VoltOS Core C++17 Daemon (AVES Smart EV Cockpit)\n"
+              << "  VoltOS Core C++17 Daemon (TDM Smart EV Cockpit)\n"
               << "============================================================\n"
               << "  Vehicle ID       : " << compliance.profile().vehicle_id << " (" << compliance.profile().model_name << ")\n"
               << "  Legal Class      : " << compliance.profile().vehicle_class

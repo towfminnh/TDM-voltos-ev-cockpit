@@ -27,9 +27,9 @@ describe('TC-APP-05: PDPL 2025 Privacy, Vehicle Commands & Mobile WebSocket', ()
       .mockResolvedValueOnce(
         mockJsonResponse({
           token: 'token-priv-0001',
-          vehicle_id: 'AVES-VN-2027-0001',
-          vin: 'RLVAV2027HN000001',
-          model_name: 'AVES Nova S1',
+          vehicle_id: 'TDM-VN-2027-0001',
+          vin: 'RLVTD2027HN000001',
+          model_name: 'TDM Nova S1',
           vehicle_class: 'ELECTRIC_MOPED',
           owner_name: 'Nguyễn Minh Anh',
           expires_at: '2027-01-01T00:00:00Z',
@@ -53,7 +53,7 @@ describe('TC-APP-05: PDPL 2025 Privacy, Vehicle Commands & Mobile WebSocket', ()
       );
 
     const client = new VoltOsApiClient({ fetchImpl: fetchMock });
-    await client.login('AVES-VN-2027-0001', '202701');
+    await client.login('TDM-VN-2027-0001', '202701');
 
     const initial = await client.getPrivacy();
     expect(initial.gps_history_enabled).toBe(false);
@@ -70,7 +70,7 @@ describe('TC-APP-05: PDPL 2025 Privacy, Vehicle Commands & Mobile WebSocket', ()
 
     const putInit = fetchMock.mock.calls[2][1];
     const putBody = JSON.parse(String(putInit?.body)) as Record<string, unknown>;
-    expect(putBody.vehicle_id).toBe('AVES-VN-2027-0001');
+    expect(putBody.vehicle_id).toBe('TDM-VN-2027-0001');
     expect(putBody.offline_ai_only).toBe(true);
   });
 
@@ -79,9 +79,9 @@ describe('TC-APP-05: PDPL 2025 Privacy, Vehicle Commands & Mobile WebSocket', ()
       .mockResolvedValueOnce(
         mockJsonResponse({
           token: 'token-cmd-0001',
-          vehicle_id: 'AVES-VN-2027-0001',
-          vin: 'RLVAV2027HN000001',
-          model_name: 'AVES Nova S1',
+          vehicle_id: 'TDM-VN-2027-0001',
+          vin: 'RLVTD2027HN000001',
+          model_name: 'TDM Nova S1',
           vehicle_class: 'ELECTRIC_MOPED',
           owner_name: 'Nguyễn Minh Anh',
           expires_at: '2027-01-01T00:00:00Z',
@@ -94,7 +94,7 @@ describe('TC-APP-05: PDPL 2025 Privacy, Vehicle Commands & Mobile WebSocket', ()
       .mockResolvedValueOnce(mockJsonResponse({ error: 'LEGAL_LIMIT_VIOLATION' }, 403));
 
     const client = new VoltOsApiClient({ fetchImpl: fetchMock });
-    await client.login('AVES-VN-2027-0001', '202701');
+    await client.login('TDM-VN-2027-0001', '202701');
 
     const locked = await client.sendVehicleCommand('LOCK');
     expect(locked.status).toBe('APPLIED');
@@ -118,9 +118,9 @@ describe('TC-APP-05: PDPL 2025 Privacy, Vehicle Commands & Mobile WebSocket', ()
       .mockResolvedValueOnce(
         mockJsonResponse({
           token: 'token-nav-0001',
-          vehicle_id: 'AVES-VN-2027-0001',
-          vin: 'RLVAV2027HN000001',
-          model_name: 'AVES Nova S1',
+          vehicle_id: 'TDM-VN-2027-0001',
+          vin: 'RLVTD2027HN000001',
+          model_name: 'TDM Nova S1',
           vehicle_class: 'ELECTRIC_MOPED',
           owner_name: 'Nguyễn Minh Anh',
           expires_at: '2027-01-01T00:00:00Z',
@@ -129,10 +129,10 @@ describe('TC-APP-05: PDPL 2025 Privacy, Vehicle Commands & Mobile WebSocket', ()
       .mockResolvedValueOnce(mockJsonResponse({ status: 'UPDATED', active: true }));
 
     const client = new VoltOsApiClient({ fetchImpl: fetchMock });
-    await client.login('AVES-VN-2027-0001', '202701');
+    await client.login('TDM-VN-2027-0001', '202701');
 
     const res = await client.pushNavigationTbt({
-      vehicle_id: 'AVES-VN-2027-0001',
+      vehicle_id: 'TDM-VN-2027-0001',
       active: true,
       destination: 'Hồ Hoàn Kiếm, Hà Nội',
       maneuver: 'TURN_RIGHT',
@@ -141,7 +141,7 @@ describe('TC-APP-05: PDPL 2025 Privacy, Vehicle Commands & Mobile WebSocket', ()
       eta_min: 12,
       remaining_km: 4.2,
       in_lez_zone: true,
-      nearest_station: 'AVES Swap Station - Tràng Tiền (0.4 km)',
+      nearest_station: 'TDM Swap Station - Tràng Tiền (0.4 km)',
       provider: 'GOOGLE_MAPS',
     });
 
@@ -162,16 +162,16 @@ describe('TC-APP-05: PDPL 2025 Privacy, Vehicle Commands & Mobile WebSocket', ()
     expect(buildMobileWebSocketUrl('http://localhost:8080', 'tok/123')).toBe(
       'ws://localhost:8080/ws/mobile?token=tok%2F123'
     );
-    expect(buildMobileWebSocketUrl('https://cockpit.aves.vn/', 'abc')).toBe(
-      'wss://cockpit.aves.vn/ws/mobile?token=abc'
+    expect(buildMobileWebSocketUrl('https://cockpit.tdm.vn/', 'abc')).toBe(
+      'wss://cockpit.tdm.vn/ws/mobile?token=abc'
     );
 
     const client = new VoltOsApiClient({ baseUrl: 'http://localhost:8080' });
     const session = {
       token: 'ws-token-0001',
-      vehicle_id: 'AVES-VN-2027-0001',
-      vin: 'RLVAV2027HN000001',
-      model_name: 'AVES Nova S1',
+      vehicle_id: 'TDM-VN-2027-0001',
+      vin: 'RLVTD2027HN000001',
+      model_name: 'TDM Nova S1',
       vehicle_class: 'ELECTRIC_MOPED' as const,
       owner_name: 'Nguyễn Minh Anh',
       expires_at: '2027-01-01T00:00:00Z',
@@ -217,7 +217,7 @@ describe('TC-APP-05: PDPL 2025 Privacy, Vehicle Commands & Mobile WebSocket', ()
     const snap = createDemoTelemetrySnapshot(session);
     fakeSocket!.onmessage?.({ data: JSON.stringify(snap) });
     expect(snapshots).toHaveLength(1);
-    expect(snapshots[0].vehicle_id).toBe('AVES-VN-2027-0001');
+    expect(snapshots[0].vehicle_id).toBe('TDM-VN-2027-0001');
 
     // Emit Critical BMS Alert event
     fakeSocket!.onmessage?.({

@@ -34,7 +34,7 @@ flowchart LR
 | **C++17 Core Daemon** | [`core-cpp/`](./core-cpp) | Zero-warning C++17 (`-Wall -Wextra -Wpedantic -Werror`), dual `SocketCAN`/`SoftCAN` transport, SHA-256 verified vehicle profile, `QCVN 14/31` guards, **Vehicle-ID + PIN** salted SHA-256 & HMAC-SHA256 scoped auth (5-attempt lockout, cross-vehicle `403`), `3000 ms` AI Watchdog with deterministic fallback, POSIX HTTP/1.1 + RFC 6455 WebSocket server. |
 | **Offline Edge AI & EV Simulator** | [`edge-ai-python/`](./edge-ai-python) | Physics-based EV scooter/moped CAN simulator + HTTP Fault Injector (`OVERHEAT`, `CELL_IMBALANCE`, `OVERCURRENT`, `THEFT_VIBRATION`); two real ONNX models trained on 15,000 synthetic Vietnam urban drive samples running 100% offline on CPU. |
 | **Automotive Web Kiosk** | [`cockpit-kiosk/`](./cockpit-kiosk) | Luxury-EV inspired `1024×600` Digital Cockpit: **Auto Day/Night Mode** (OLED dark + Vietnam midday high-contrast daylight), `ECO`/`NORMAL`/`SPORT` dynamic themes, curved SVG Power/Regen arc gauge, ISO 2575 tell-tales, **Motion Lock (`>5 km/h`)**, non-dismissible red **Critical BMS Fault Overlay**, **Turn-by-Turn + Hanoi LEZ** card, and collapsible Demo Control Deck. |
-| **React Native Companion App** | [`mobile-app/`](./mobile-app) | Expo SDK 52 + TypeScript app: **Vehicle-ID + PIN Login** (`AVES-VN-2027-0001` / `202701`), live telemetry & Smart Key Lock/Unlock, **Google Maps → Smart Cockpit Turn-by-Turn** via `MapProviderAdapter` (with Hanoi LEZ & AVES Swap Station fallback), **e-Warranty & ODO Maintenance** + claim submission, and **PDPL 2025 Privacy** controls. |
+| **React Native Companion App** | [`mobile-app/`](./mobile-app) | Expo SDK 52 + TypeScript app: **Vehicle-ID + PIN Login** (`TDM-VN-2027-0001` / `202701`), live telemetry & Smart Key Lock/Unlock, **Google Maps → Smart Cockpit Turn-by-Turn** via `MapProviderAdapter` (with Hanoi LEZ & TDM Swap Station fallback), **e-Warranty & ODO Maintenance** + claim submission, and **PDPL 2025 Privacy** controls. |
 | **Embedded Linux Packaging** | [`linux-embedded/`](./linux-embedded) | Buildroot external tree (`br2-voltos/` + `voltos_rpi4_defconfig`), `systemd` service units with `WatchdogSec=3`, `vcan0` setup script, and hardened Chromium Kiosk launcher. |
 | **Second Brain & Test Logs** | [`brain/`](./brain) | Complete architecture, rules, regulatory compliance matrix, flow diagrams, 49 strict test cases, live progress tracker, and full test-loop execution log. |
 
@@ -49,7 +49,7 @@ flowchart LR
 | **QCVN 30:2026/BXD & QCVN 31:2026/BXD** | Strict EV motor & battery thermal/electrical safety warnings (effective `09/10/2026`). | Deterministic C++ safety thresholds (`T >= 55°C`, `ΔV >= 0.30V`, `I > 120A`) + ONNX BMS Anomaly Detector → `25.1 ms` end-to-end alert propagation. |
 | **Nghị định 168/2024/NĐ-CP** | Heavy penalties for phone handling while riding. | Glanceable Turn-by-Turn cockpit display + automatic **Motion Lock** disabling settings when `speed > 5 km/h`. |
 | **Luật Bảo vệ dữ liệu cá nhân 2025** (`91/2025/QH15`) | Explicit consent & protection for personal location/telemetry data (effective `01/01/2026`). | 100% offline Edge AI (`offline_ai_only: true`), explicit PDPL privacy switches in Mobile App, Vehicle-ID scoped HMAC auth. |
-| **Vùng phát thải thấp (LEZ) Hà Nội** (`01/01/2027`) | Expands petrol vehicle restrictions in Hoàn Kiếm & Cửa Nam. | Live LEZ Green Zone indicator & nearest AVES battery-swap/charging station routing in Mobile App & Cockpit. |
+| **Vùng phát thải thấp (LEZ) Hà Nội** (`01/01/2027`) | Expands petrol vehicle restrictions in Hoàn Kiếm & Cửa Nam. | Live LEZ Green Zone indicator & nearest TDM battery-swap/charging station routing in Mobile App & Cockpit. |
 
 ---
 
@@ -73,8 +73,8 @@ All metrics below are directly measured on CPU and logged in [`edge-ai-python/mo
 ### Demo Credentials (Vehicle-ID Bound Authentication)
 | Vehicle ID | Model | Legal Class | Demo PIN |
 | :--- | :--- | :--- | :---: |
-| `AVES-VN-2027-0001` | AVES Nova S1 | Electric Moped (≤4 kW, ≤50 km/h) | `202701` |
-| `AVES-VN-2027-0002` | AVES Nova Pro | Electric Motorcycle (>4 kW, ≤85 km/h) | `202702` |
+| `TDM-VN-2027-0001` | TDM Nova S1 | Electric Moped (≤4 kW, ≤50 km/h) | `202701` |
+| `TDM-VN-2027-0002` | TDM Nova Pro | Electric Motorcycle (>4 kW, ≤85 km/h) | `202702` |
 
 ### Run Full Stack Locally
 ```bash

@@ -1,5 +1,6 @@
 import React from 'react';
 import type { TelemetrySnapshot } from '../types/telemetry';
+import { AlertTriangleIcon } from './Icons';
 
 export interface CriticalFaultOverlayProps {
   telemetry: TelemetrySnapshot;
@@ -41,14 +42,10 @@ export const CriticalFaultOverlay: React.FC<CriticalFaultOverlayProps> = ({ tele
       data-testid="critical-fault-overlay"
     >
       <div className="critical-overlay-card">
-        <div className="critical-pulse-badge">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden="true">
-            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-            <line x1="12" y1="9" x2="12" y2="13" />
-            <line x1="12" y1="17" x2="12.01" y2="17" />
-          </svg>
+        <div className="critical-header-band">
+          <AlertTriangleIcon size={15} />
           <span>
-            {isTheftOnly ? 'SECURITY ALERT • IMMOBILIZED' : 'CRITICAL SAFETY FAULT • QCVN 31:2026'}
+            {isTheftOnly ? 'SECURITY ALERT \u2022 IMMOBILIZED' : 'CRITICAL SAFETY FAULT \u2022 QCVN 31:2026'}
           </span>
         </div>
 
@@ -73,7 +70,7 @@ export const CriticalFaultOverlay: React.FC<CriticalFaultOverlayProps> = ({ tele
         <div className="critical-metrics-row tabular-nums">
           <div className="critical-metric">
             <div className="critical-metric-label">Pack Temp</div>
-            <div className="critical-metric-val">{bms.pack_temp_c.toFixed(1)} °C</div>
+            <div className="critical-metric-val">{bms.pack_temp_c.toFixed(1)} &deg;C</div>
           </div>
           <div className="critical-metric">
             <div className="critical-metric-label">Voltage</div>
@@ -91,7 +88,7 @@ export const CriticalFaultOverlay: React.FC<CriticalFaultOverlayProps> = ({ tele
 
         <p className="critical-directive" style={{ fontSize: '0.78rem', opacity: 0.9 }}>
           {isTheftOnly
-            ? 'Clear alarm using the authenticated VoltOS Companion App.'
+            ? 'Clear alarm using the authenticated TDM Companion App.'
             : 'Safety override cannot be dismissed while fault condition persists. Power derating active.'}
         </p>
       </div>

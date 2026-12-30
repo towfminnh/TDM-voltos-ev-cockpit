@@ -34,7 +34,7 @@ struct NavigationState {
     int eta_min = 0;
     double remaining_km = 0.0;
     bool in_lez_zone = false;
-    std::string nearest_station = "AVES Swap Station - Tràng Tiền (0.4 km)";
+    std::string nearest_station = "TDM Swap Station - Tràng Tiền (0.4 km)";
 };
 
 struct PrivacySettings {

@@ -1,7 +1,7 @@
 /**
- * VoltOS Companion App — Root Entry & Bottom Tab Navigator
- * Switches cleanly between Vehicle-ID Auth and the 4 authenticated tabs:
- * 1) Vehicle & Smart Key  2) Navigation  3) e-Warranty  4) Info & PDPL Privacy
+ * TDM EV Companion App — Root Entry & Precision Bottom Tab Bar
+ * Switches between Vehicle-ID pairing and 4 instrument tabs:
+ * VEHICLE | NAVIGATE | WARRANTY | PROFILE
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { TabIcon } from './src/components/TdmChrome';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { NavigationScreen } from './src/screens/NavigationScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
@@ -25,7 +26,7 @@ import {
   type SocketConnectionState,
 } from './src/services/apiClient';
 import { createMapProviderAdapter } from './src/services/mapAdapter';
-import { VOLTOS_COLORS } from './src/theme/theme';
+import { TDM_COLORS } from './src/theme/theme';
 import type {
   AppTab,
   AuthSession,
@@ -37,14 +38,13 @@ import type {
 interface TabConfig {
   id: AppTab;
   label: string;
-  icon: string;
 }
 
 const TABS: readonly TabConfig[] = [
-  { id: 'vehicle', label: 'Vehicle', icon: '⚡' },
-  { id: 'navigation', label: 'Navigate', icon: '🧭' },
-  { id: 'warranty', label: 'Warranty', icon: '🛡️' },
-  { id: 'profile', label: 'Privacy', icon: '⚙️' },
+  { id: 'vehicle', label: 'VEHICLE' },
+  { id: 'navigation', label: 'NAVIGATE' },
+  { id: 'warranty', label: 'WARRANTY' },
+  { id: 'profile', label: 'PROFILE' },
 ] as const;
 
 export default function App(): React.ReactElement {
@@ -142,18 +142,24 @@ export default function App(): React.ReactElement {
             )}
           </View>
 
-          {/* Bottom Tab Navigator */}
+          {/* Architectural Bottom Tab Bar */}
           <View style={styles.tabBar}>
-            {TABS.map((tab) => {
+            {TABS.map((tab, index) => {
               const selected = activeTab === tab.id;
               return (
                 <TouchableOpacity
                   key={tab.id}
-                  style={[styles.tabButton, selected && styles.tabButtonActive]}
+                  style={[styles.tabButton, index > 0 && styles.tabDivider]}
                   onPress={() => setActiveTab(tab.id)}
-                  activeOpacity={0.8}
+                  activeOpacity={0.75}
                 >
-                  <Text style={styles.tabIcon}>{tab.icon}</Text>
+                  <View
+                    style={[
+                      styles.tabIndicator,
+                      selected && styles.tabIndicatorActive,
+                    ]}
+                  />
+                  <TabIcon tab={tab.id} active={selected} />
                   <Text style={[styles.tabLabel, selected && styles.tabLabelActive]}>
                     {tab.label}
                   </Text>
@@ -170,43 +176,51 @@ export default function App(): React.ReactElement {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: VOLTOS_COLORS.bg,
+    backgroundColor: TDM_COLORS.bg,
   },
   appShell: {
     flex: 1,
-    backgroundColor: VOLTOS_COLORS.bg,
+    backgroundColor: TDM_COLORS.bg,
   },
   screenArea: {
     flex: 1,
   },
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: VOLTOS_COLORS.surface,
+    backgroundColor: TDM_COLORS.surface,
     borderTopWidth: 1,
-    borderTopColor: VOLTOS_COLORS.border,
-    paddingVertical: 8,
-    paddingHorizontal: 6,
+    borderTopColor: TDM_COLORS.border,
   },
   tabButton: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
-    borderRadius: 10,
+    paddingTop: 10,
+    paddingBottom: 12,
+    position: 'relative',
   },
-  tabButtonActive: {
-    backgroundColor: VOLTOS_COLORS.voltGreenDark,
+  tabDivider: {
+    borderLeftWidth: 1,
+    borderLeftColor: TDM_COLORS.border,
   },
-  tabIcon: {
-    fontSize: 16,
-    marginBottom: 2,
+  tabIndicator: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 2,
+    backgroundColor: 'transparent',
+  },
+  tabIndicatorActive: {
+    backgroundColor: TDM_COLORS.vermilion,
   },
   tabLabel: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 11,
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
     fontWeight: '700',
+    letterSpacing: 1.1,
   },
   tabLabelActive: {
-    color: VOLTOS_COLORS.voltGreen,
+    color: TDM_COLORS.textPrimary,
   },
 });

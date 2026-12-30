@@ -1,24 +1,25 @@
 {
   "expo": {
-    "name": "VoltOS Companion",
-    "slug": "voltos-companion",
+    "name": "TDM EV",
+    "slug": "tdm-ev",
+    "scheme": "tdm",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": false,
-    "backgroundColor": "#0A0F14",
+    "backgroundColor": "#0E1013",
     "splash": {
-      "backgroundColor": "#0A0F14",
+      "backgroundColor": "#0E1013",
       "resizeMode": "contain"
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "vn.aves.voltos.companion"
+      "bundleIdentifier": "vn.tdm.ev.companion"
     },
     "android": {
-      "package": "vn.aves.voltos.companion",
+      "package": "vn.tdm.ev.companion",
       "adaptiveIcon": {
-        "backgroundColor": "#0A0F14"
+        "backgroundColor": "#0E1013"
       }
     },
     "web": {
@@ -26,6 +27,7 @@
       "output": "single"
     },
     "extra": {
+      "brand": "TDM",
       "compliance": "QCVN 14:2024 / QCVN 31:2026 / PDPL 2025"
     }
   }

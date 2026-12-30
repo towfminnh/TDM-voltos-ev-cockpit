@@ -19,7 +19,7 @@
    - **Motion Lock (`Nghị định 168/2024/NĐ-CP` HMI Safety):** When `speed_kmh > 5.0`, the cockpit MUST lock settings/configuration panels (`motion_locked = true`) and restrict UI to glanceable driving telemetry + Turn-by-Turn navigation.
    - **Privacy by Design (`Luật Bảo vệ dữ liệu cá nhân 2025`):** All Edge AI inference runs 100% locally offline. GPS/telemetry sharing to cloud/external logs defaults to explicit opt-in consent (`privacy_consent.gps_logging`).
 4. **Vehicle-ID Authentication & Binding:**
-   - Every vehicle has a unique `vehicle_id` (format `AVES-VN-2027-XXXX`), `vin`, and hashed `pairing_pin` (salted SHA-256) in `config/vehicle_registry.json`.
+   - Every vehicle has a unique `vehicle_id` (format `TDM-VN-2027-XXXX`), `vin`, and hashed `pairing_pin` (salted SHA-256) in `config/vehicle_registry.json`.
    - Companion App login requires `vehicle_id` + `pin` → returns a signed HMAC-SHA256 bearer session token scoped strictly to `vehicle_id`.
    - All privileged endpoints (`/api/v1/vehicle/command`, `/api/v1/navigation/tbt`, `/api/v1/privacy`, `/api/v1/warranty/claim`) and private telemetry WS channels MUST validate the bearer token and verify `token.vehicle_id == target_vehicle_id`.
    - Brute-force protection: 5 consecutive failed PIN attempts lock login for that `vehicle_id` for 30 seconds (configurable in tests).
@@ -50,7 +50,7 @@
 ### React Native Companion App (`mobile-app/`)
 - **Stack:** Expo (React Native) + TypeScript (`strict: true`).
 - **Screens:** Vehicle-ID Login screen + 4 bottom tabs (`Vehicle`, `Navigation`, `Warranty`, `Profile & Privacy`).
-- **Map Adapter:** Clean `MapProviderAdapter` interface supporting Google Maps API (`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`) with automatic fallback to Vietnam Hanoi Route Simulator (Hoàn Kiếm / Cửa Nam LEZ + AVES charging/swap stations) when no key is configured.
+- **Map Adapter:** Clean `MapProviderAdapter` interface supporting Google Maps API (`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`) with automatic fallback to Vietnam Hanoi Route Simulator (Hoàn Kiếm / Cửa Nam LEZ + TDM charging/swap stations) when no key is configured.
 - **Testing:** `jest` (or `vitest`/unit tests for services, auth, map adapter, warranty calculator, and screen logic) + `tsc --noEmit` zero errors.
 
 ---

@@ -22,9 +22,9 @@ export function createDefaultTelemetrySnapshot(
 ): TelemetrySnapshot {
   const base: TelemetrySnapshot = {
     timestamp_ms: Date.now(),
-    vehicle_id: 'AVES-VN-2027-0001',
-    vin: 'RLVAV2027HN000001',
-    model_name: 'AVES Nova S1',
+    vehicle_id: 'TDM-VN-2027-0001',
+    vin: 'RLVTD2027HN000001',
+    model_name: 'TDM Nova S1',
     vehicle_class: 'ELECTRIC_MOPED',
     state: 'PARKED',
     compliance: {
@@ -90,7 +90,7 @@ export function createDefaultTelemetrySnapshot(
       eta_min: 12,
       remaining_km: 4.2,
       in_lez_zone: true,
-      nearest_station: 'AVES Swap Station - Tràng Tiền (0.4 km)',
+      nearest_station: 'TDM Swap Station - Tràng Tiền (0.4 km)',
     },
     paired_app_connected: true,
   };

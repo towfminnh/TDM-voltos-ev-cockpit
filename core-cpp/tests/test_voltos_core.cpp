@@ -176,7 +176,7 @@ int main() {
     // Category 1: Vehicle-ID Authentication & Access Control (TC-AUTH-01..08)
     // =========================================================================
 
-    run_test("TC-AUTH-01", "Valid login with AVES-VN-2027-0001 + PIN 202701", []() {
+    run_test("TC-AUTH-01", "Valid login with TDM-VN-2027-0001 + PIN 202701", []() {
         ComplianceGuard comp;
         CHECK(comp.load_and_verify(config_path("vehicle_profile.json"), config_path("vehicle_profile.sha256")));
         AuthManager auth;
@@ -187,13 +187,13 @@ int main() {
 
         auto resp = srv.route_http_request(make_req(
             "POST", "/api/v1/auth/login",
-            R"({"vehicle_id":"AVES-VN-2027-0001","pin":"202701"})"));
+            R"({"vehicle_id":"TDM-VN-2027-0001","pin":"202701"})"));
         CHECK(resp.status == 200);
         JsonValue body;
         CHECK(JsonValue::parse(resp.body, body));
         CHECK(!body.get("token").as_string().empty());
-        CHECK(body.get("vehicle_id").as_string() == "AVES-VN-2027-0001");
-        CHECK(body.get("vin").as_string() == "RLVAV2027HN000001");
+        CHECK(body.get("vehicle_id").as_string() == "TDM-VN-2027-0001");
+        CHECK(body.get("vin").as_string() == "RLVTD2027HN000001");
         CHECK(body.get("owner_name").as_string() == "Nguyễn Minh Anh");
     });
 
@@ -208,7 +208,7 @@ int main() {
 
         auto r1 = srv.route_http_request(make_req(
             "POST", "/api/v1/auth/login",
-            R"({"vehicle_id":"AVES-VN-2027-0001","pin":"000000"})"));
+            R"({"vehicle_id":"TDM-VN-2027-0001","pin":"000000"})"));
         CHECK(r1.status == 401);
         JsonValue j1;
         CHECK(JsonValue::parse(r1.body, j1));
@@ -217,17 +217,17 @@ int main() {
 
         auto r2 = srv.route_http_request(make_req(
             "POST", "/api/v1/auth/login",
-            R"({"vehicle_id":"AVES-VN-2027-0001","pin":"111111"})"));
+            R"({"vehicle_id":"TDM-VN-2027-0001","pin":"111111"})"));
         CHECK(r2.status == 401);
         JsonValue j2;
         CHECK(JsonValue::parse(r2.body, j2));
         CHECK(j2.get("attempts_remaining").as_int() == 3);
     });
 
-    run_test("TC-AUTH-03", "Non-existent Vehicle ID (AVES-FAKE-9999) returns 401", []() {
+    run_test("TC-AUTH-03", "Non-existent Vehicle ID (TDM-FAKE-9999) returns 401", []() {
         AuthManager auth;
         CHECK(auth.load_registry(config_path("vehicle_registry.json")));
-        auto lr = auth.login("AVES-FAKE-9999", "202701");
+        auto lr = auth.login("TDM-FAKE-9999", "202701");
         CHECK(lr.http_status == 401);
         CHECK(lr.error == "INVALID_CREDENTIALS");
     });
@@ -238,23 +238,23 @@ int main() {
         const int64_t t0 = 1798600000;
 
         for (int i = 1; i <= 4; ++i) {
-            auto r = auth.login("AVES-VN-2027-0001", "999999", t0);
+            auto r = auth.login("TDM-VN-2027-0001", "999999", t0);
             CHECK(r.http_status == 401);
             CHECK(r.attempts_remaining == 5 - i);
         }
         // 5th consecutive wrong PIN locks account immediately -> 429
-        auto r5 = auth.login("AVES-VN-2027-0001", "999999", t0);
+        auto r5 = auth.login("TDM-VN-2027-0001", "999999", t0);
         CHECK(r5.http_status == 429);
         CHECK(r5.error == "ACCOUNT_LOCKED");
         CHECK(r5.retry_after_sec > 0);
 
         // 6th attempt even with correct PIN during lockout -> still 429
-        auto r6 = auth.login("AVES-VN-2027-0001", "202701", t0 + 10);
+        auto r6 = auth.login("TDM-VN-2027-0001", "202701", t0 + 10);
         CHECK(r6.http_status == 429);
         CHECK(r6.retry_after_sec == 20);
 
         // After 30s lockout expires -> valid PIN succeeds
-        auto r7 = auth.login("AVES-VN-2027-0001", "202701", t0 + 31);
+        auto r7 = auth.login("TDM-VN-2027-0001", "202701", t0 + 31);
         CHECK(r7.http_status == 200);
     });
 
@@ -267,13 +267,13 @@ int main() {
         VehicleState st(comp, auth, wd);
         HttpWsServer srv(0, comp, auth, st);
 
-        auto login = auth.login("AVES-VN-2027-0001", "202701");
+        auto login = auth.login("TDM-VN-2027-0001", "202701");
         CHECK(login.http_status == 200);
 
         // Try command on vehicle 0002 with token of 0001
         auto cmd_resp = srv.route_http_request(make_req(
             "POST", "/api/v1/vehicle/command",
-            R"({"vehicle_id":"AVES-VN-2027-0002","command":"LOCK"})",
+            R"({"vehicle_id":"TDM-VN-2027-0002","command":"LOCK"})",
             login.token));
         CHECK(cmd_resp.status == 403);
         JsonValue jcmd;
@@ -283,7 +283,7 @@ int main() {
         // Try TBT nav on vehicle 0002 with token of 0001
         auto nav_resp = srv.route_http_request(make_req(
             "POST", "/api/v1/navigation/tbt",
-            R"({"vehicle_id":"AVES-VN-2027-0002","active":true,"destination":"Hoan Kiem"})",
+            R"({"vehicle_id":"TDM-VN-2027-0002","active":true,"destination":"Hoan Kiem"})",
             login.token));
         CHECK(nav_resp.status == 403);
     });
@@ -297,7 +297,7 @@ int main() {
         VehicleState st(comp, auth, wd);
         HttpWsServer srv(0, comp, auth, st);
 
-        auto login = auth.login("AVES-VN-2027-0001", "202701");
+        auto login = auth.login("TDM-VN-2027-0001", "202701");
         CHECK(login.http_status == 200);
 
         std::string tampered = login.token;
@@ -319,7 +319,7 @@ int main() {
         VehicleState st(comp, auth, wd);
         HttpWsServer srv(0, comp, auth, st);
 
-        auto login = auth.login("AVES-VN-2027-0001", "202701");
+        auto login = auth.login("TDM-VN-2027-0001", "202701");
         CHECK(login.http_status == 200);
 
         auto me_before = srv.route_http_request(make_req("GET", "/api/v1/auth/me", "", login.token));
@@ -355,14 +355,14 @@ int main() {
         CHECK(ws_invalid.close_code == 4401U);
 
         // Valid token -> receives TelemetrySnapshot JSON text frame
-        auto login = auth.login("AVES-VN-2027-0001", "202701");
+        auto login = auth.login("TDM-VN-2027-0001", "202701");
         CHECK(login.http_status == 200);
         auto ws_ok = ws_connect_and_read_first(srv.bound_port(), "/ws/mobile?token=" + login.token);
         CHECK(ws_ok.handshake_101);
         CHECK(ws_ok.opcode == 0x01U);
         JsonValue snap;
         CHECK(JsonValue::parse(ws_ok.payload, snap));
-        CHECK(snap.get("vehicle_id").as_string() == "AVES-VN-2027-0001");
+        CHECK(snap.get("vehicle_id").as_string() == "TDM-VN-2027-0001");
 
         srv.stop();
     });
@@ -468,7 +468,7 @@ int main() {
         VehicleState st(comp, auth, wd);
 
         // Lock vehicle at speed 0
-        auto lock_res = st.execute_command("AVES-VN-2027-0001", "LOCK", JsonValue());
+        auto lock_res = st.execute_command("TDM-VN-2027-0001", "LOCK", JsonValue());
         CHECK(lock_res.http_status == 200);
         CHECK(st.operational_state() == "LOCKED");
 
@@ -565,10 +565,10 @@ int main() {
         CHECK(snap.get("vcu").get("power_w").as_int() <= 4000);
 
         // Authenticated OVERRIDE_SPEED_LIMIT > 50 km/h -> 403 LEGAL_LIMIT_VIOLATION
-        auto login = auth.login("AVES-VN-2027-0001", "202701");
+        auto login = auth.login("TDM-VN-2027-0001", "202701");
         auto resp = srv.route_http_request(make_req(
             "POST", "/api/v1/vehicle/command",
-            R"({"vehicle_id":"AVES-VN-2027-0001","command":"OVERRIDE_SPEED_LIMIT","value":65})",
+            R"({"vehicle_id":"TDM-VN-2027-0001","command":"OVERRIDE_SPEED_LIMIT","value":65})",
             login.token));
         CHECK(resp.status == 403);
         JsonValue j;
@@ -653,10 +653,10 @@ int main() {
         CHECK(st.to_telemetry_json().get("compliance").get("motion_locked").as_bool() == true);
 
         // Remote LOCK rejected with 409 while moving
-        auto login = auth.login("AVES-VN-2027-0001", "202701");
+        auto login = auth.login("TDM-VN-2027-0001", "202701");
         auto lock_resp = srv.route_http_request(make_req(
             "POST", "/api/v1/vehicle/command",
-            R"({"vehicle_id":"AVES-VN-2027-0001","command":"LOCK"})",
+            R"({"vehicle_id":"TDM-VN-2027-0001","command":"LOCK"})",
             login.token));
         CHECK(lock_resp.status == 409);
     });
@@ -751,7 +751,7 @@ int main() {
         VehicleState st(comp, auth, wd);
         HttpWsServer srv(0, comp, auth, st);
 
-        auto login = auth.login("AVES-VN-2027-0001", "202701");
+        auto login = auth.login("TDM-VN-2027-0001", "202701");
         CHECK(login.http_status == 200);
 
         // e-Warranty GET & Claim POST
@@ -759,12 +759,12 @@ int main() {
         CHECK(w_get.status == 200);
         JsonValue wj;
         CHECK(JsonValue::parse(w_get.body, wj));
-        CHECK(wj.get("vin").as_string() == "RLVAV2027HN000001");
+        CHECK(wj.get("vin").as_string() == "RLVTD2027HN000001");
         CHECK(wj.get("maintenance_milestones").as_array().size() == 3);
 
         auto c_post = srv.route_http_request(make_req(
             "POST", "/api/v1/warranty/claim",
-            R"({"vehicle_id":"AVES-VN-2027-0001","category":"BATTERY","description":"Cell balance check requested"})",
+            R"({"vehicle_id":"TDM-VN-2027-0001","category":"BATTERY","description":"Cell balance check requested"})",
             login.token));
         CHECK(c_post.status == 201);
         JsonValue cj;
@@ -774,7 +774,7 @@ int main() {
         // PDPL Privacy GET & PUT
         auto p_put = srv.route_http_request(make_req(
             "PUT", "/api/v1/privacy",
-            R"({"vehicle_id":"AVES-VN-2027-0001","gps_history_enabled":true,"offline_ai_only":false})",
+            R"({"vehicle_id":"TDM-VN-2027-0001","gps_history_enabled":true,"offline_ai_only":false})",
             login.token));
         CHECK(p_put.status == 200);
         JsonValue pj;
@@ -785,7 +785,7 @@ int main() {
         // TBT Navigation POST reflected in telemetry
         auto nav_post = srv.route_http_request(make_req(
             "POST", "/api/v1/navigation/tbt",
-            R"({"vehicle_id":"AVES-VN-2027-0001","active":true,"provider":"GOOGLE_MAPS","destination":"Hồ Hoàn Kiếm","maneuver":"TURN_RIGHT","distance_m":180,"street_name":"Phố Huế","eta_min":12,"remaining_km":4.2,"in_lez_zone":true})",
+            R"({"vehicle_id":"TDM-VN-2027-0001","active":true,"provider":"GOOGLE_MAPS","destination":"Hồ Hoàn Kiếm","maneuver":"TURN_RIGHT","distance_m":180,"street_name":"Phố Huế","eta_min":12,"remaining_km":4.2,"in_lez_zone":true})",
             login.token));
         CHECK(nav_post.status == 200);
         auto snap = st.to_telemetry_json();

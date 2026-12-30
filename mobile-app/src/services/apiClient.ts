@@ -27,7 +27,7 @@ import {
 } from '../types/voltos';
 import { buildOfflineWarrantyData } from './warrantyService';
 
-const VEHICLE_ID_REGEX = /^AVES-[A-Z]{2}-\d{4}-\d{4}$/;
+const VEHICLE_ID_REGEX = /^TDM-[A-Z]{2}-\d{4}-\d{4}$/;
 const PIN_REGEX = /^\d{4,8}$/;
 const MAX_OFFLINE_FAILED_ATTEMPTS = 5;
 const OFFLINE_LOCKOUT_SECONDS = 30;
@@ -56,12 +56,12 @@ export class ApiError extends Error {
 export function validateVehicleId(vehicleId: string): { valid: boolean; error?: string } {
   const normalized = vehicleId.trim().toUpperCase();
   if (!normalized) {
-    return { valid: false, error: 'Vehicle ID is required (e.g., AVES-VN-2027-0001).' };
+    return { valid: false, error: 'Vehicle ID is required (e.g., TDM-VN-2027-0001).' };
   }
   if (!VEHICLE_ID_REGEX.test(normalized)) {
     return {
       valid: false,
-      error: 'Invalid Vehicle ID format. Expected AVES-VN-YYYY-NNNN (e.g., AVES-VN-2027-0001).',
+      error: 'Invalid Vehicle ID format. Expected TDM-VN-YYYY-NNNN (e.g., TDM-VN-2027-0001).',
     };
   }
   return { valid: true };
@@ -153,7 +153,7 @@ export function createDemoTelemetrySnapshot(
       eta_min: 0,
       remaining_km: 0,
       in_lez_zone: false,
-      nearest_station: 'AVES Swap Station - 459C Bạch Mai (0.1 km)',
+      nearest_station: 'TDM Swap Station - 459C Bạch Mai (0.1 km)',
     },
     paired_app_connected: true,
   };
@@ -354,7 +354,7 @@ export class VoltOsApiClient {
         return this.performOfflineLogin(vehicleId, pin);
       }
       throw new ApiError(
-        `Cannot reach VoltOS gateway at ${this.baseUrl}. Enable Offline Demo Mode to preview without a live backend.`,
+        `Cannot reach TDM gateway at ${this.baseUrl}. Enable Offline Demo Mode to preview without a live backend.`,
         0,
         'NETWORK_UNREACHABLE'
       );

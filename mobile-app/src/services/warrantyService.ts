@@ -226,8 +226,8 @@ export function buildOfflineWarrantyData(
   return {
     vehicle_id: session.vehicle_id,
     vin: session.vin,
-    frame_no: `AVES-FR-2027-${suffix}`,
-    motor_no: isMoped ? `AVES-MT4K-${suffix}` : `AVES-MT7K-${suffix}`,
+    frame_no: `TDM-FR-2027-${suffix}`,
+    motor_no: isMoped ? `TDM-MT4K-${suffix}` : `TDM-MT7K-${suffix}`,
     battery_serial: `LFP60V-VN27-${suffix}`,
     vehicle_warranty_until: '2029-06-30',
     battery_warranty_until: '2030-06-30',
@@ -259,7 +259,7 @@ export function buildOfflineWarrantyData(
       {
         date: '2026-10-18',
         odo_km: 1012,
-        service_center: 'AVES Service Hub - 459C Bạch Mai, Hà Nội',
+        service_center: 'TDM Service Hub - 459C Bạch Mai, Hà Nội',
         summary: '1,000 km Break-In Check, Brake Pad Calibration & BMS Firmware v3.1.2',
         technician: 'Lê Hoàng Nam',
       },

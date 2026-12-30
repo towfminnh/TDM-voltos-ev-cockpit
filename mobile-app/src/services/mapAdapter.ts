@@ -1,7 +1,7 @@
 /**
  * VoltOS Navigation MapProviderAdapter
  * Supports real Google Maps Directions API when EXPO_PUBLIC_GOOGLE_MAPS_API_KEY is configured,
- * with automatic fallback to Hanoi LEZ & AVES Battery Swap Station route simulation.
+ * with automatic fallback to Hanoi LEZ & TDM Battery Swap Station route simulation.
  */
 
 import type {
@@ -124,7 +124,7 @@ export const HANOI_DESTINATION_PRESETS: readonly HanoiDestinationPreset[] = [
   },
   {
     id: 'swap-trang-tien',
-    name: 'AVES Swap Station - Tràng Tiền',
+    name: 'TDM Swap Station - Tràng Tiền',
     address: '24 Tràng Tiền, Hoàn Kiếm, Hà Nội',
     coordinates: { lat: 21.0252, lng: 105.8554 },
     inLezZone: true,
@@ -132,10 +132,10 @@ export const HANOI_DESTINATION_PRESETS: readonly HanoiDestinationPreset[] = [
   },
 ] as const;
 
-export const AVES_SWAP_STATIONS: readonly SwapStation[] = [
+export const TDM_SWAP_STATIONS: readonly SwapStation[] = [
   {
-    id: 'aves-trang-tien',
-    name: 'AVES Swap Station - Tràng Tiền',
+    id: 'tdm-trang-tien',
+    name: 'TDM Swap Station - Tràng Tiền',
     address: '24 Tràng Tiền, Hoàn Kiếm, Hà Nội',
     coordinates: { lat: 21.0252, lng: 105.8554 },
     availableBatteries: 9,
@@ -143,8 +143,8 @@ export const AVES_SWAP_STATIONS: readonly SwapStation[] = [
     inLezZone: true,
   },
   {
-    id: 'aves-cua-nam',
-    name: 'AVES Swap Station - Cửa Nam',
+    id: 'tdm-cua-nam',
+    name: 'TDM Swap Station - Cửa Nam',
     address: '15 Cửa Nam, Hoàn Kiếm, Hà Nội',
     coordinates: { lat: 21.0286, lng: 105.8432 },
     availableBatteries: 7,
@@ -152,8 +152,8 @@ export const AVES_SWAP_STATIONS: readonly SwapStation[] = [
     inLezZone: true,
   },
   {
-    id: 'aves-dai-co-viet',
-    name: 'AVES Swap Station - Đại Cồ Việt',
+    id: 'tdm-dai-co-viet',
+    name: 'TDM Swap Station - Đại Cồ Việt',
     address: '18 Đại Cồ Việt, Hai Bà Trưng, Hà Nội',
     coordinates: { lat: 21.0074, lng: 105.8458 },
     availableBatteries: 11,
@@ -161,8 +161,8 @@ export const AVES_SWAP_STATIONS: readonly SwapStation[] = [
     inLezZone: false,
   },
   {
-    id: 'aves-bach-mai',
-    name: 'AVES Swap Station - 459C Bạch Mai',
+    id: 'tdm-bach-mai',
+    name: 'TDM Swap Station - 459C Bạch Mai',
     address: '459C Bạch Mai, Hai Bà Trưng, Hà Nội',
     coordinates: { lat: 20.9964, lng: 105.8505 },
     availableBatteries: 8,
@@ -199,18 +199,18 @@ export function isPointInHanoiLez(point: GeoPoint): boolean {
 }
 
 /**
- * Finds the nearest AVES Swap Station to a given coordinate.
+ * Finds the nearest TDM Swap Station to a given coordinate.
  */
 export function findNearestSwapStation(point: GeoPoint): {
   station: SwapStation;
   distanceKm: number;
   formattedLabel: string;
 } {
-  let bestStation = AVES_SWAP_STATIONS[0];
+  let bestStation = TDM_SWAP_STATIONS[0];
   let bestDistance = haversineKm(point, bestStation.coordinates);
 
-  for (let i = 1; i < AVES_SWAP_STATIONS.length; i += 1) {
-    const candidate = AVES_SWAP_STATIONS[i];
+  for (let i = 1; i < TDM_SWAP_STATIONS.length; i += 1) {
+    const candidate = TDM_SWAP_STATIONS[i];
     const dist = haversineKm(point, candidate.coordinates);
     if (dist < bestDistance) {
       bestDistance = dist;
@@ -406,7 +406,7 @@ function buildFallbackStepsForPreset(
         },
         {
           maneuver: 'ARRIVE',
-          instruction: 'Tới Tòa nhà Vinaconex 459C Bạch Mai (Trung tâm AVES)',
+          instruction: 'Tới Tòa nhà Vinaconex 459C Bạch Mai (Trung tâm TDM)',
           streetName: '459C Bạch Mai',
           distanceM: 210,
           durationMin: 1,
@@ -516,7 +516,7 @@ export class VoltOsMapAdapter implements MapProviderAdapter {
   }
 
   getSwapStations(referencePoint: GeoPoint = DEFAULT_HANOI_ORIGIN): Array<SwapStation & { distanceKm: number }> {
-    return AVES_SWAP_STATIONS.map((station) => ({
+    return TDM_SWAP_STATIONS.map((station) => ({
       ...station,
       distanceKm: Math.max(0.1, Number(haversineKm(referencePoint, station.coordinates).toFixed(1))),
     })).sort((a, b) => a.distanceKm - b.distanceKm);

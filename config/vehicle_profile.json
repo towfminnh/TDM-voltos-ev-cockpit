@@ -1,8 +1,8 @@
 {
-  "vehicle_id": "AVES-VN-2027-0001",
-  "vin": "RLVAV2027HN000001",
-  "model_name": "AVES Nova S1",
-  "manufacturer": "AVES Mobility Vietnam",
+  "vehicle_id": "TDM-VN-2027-0001",
+  "vin": "RLVTD2027HN000001",
+  "model_name": "TDM Nova S1",
+  "manufacturer": "TDM Mobility Vietnam",
   "vehicle_class": "ELECTRIC_MOPED",
   "legal_basis": "Luat TTATGTDB 2024 & QCVN 14:2024/BGTVT",
   "legal_max_speed_kmh": 50,

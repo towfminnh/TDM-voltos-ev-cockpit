@@ -2,10 +2,10 @@
 
 ---
 
-## 1. Strategic & R&D Context (AVES Management Trainee 2027 — R&D Track)
+## 1. Strategic & R&D Context (TDM Management Trainee 2027 — R&D Track)
 
-- **Target Company:** Công ty Cổ phần Công nghệ và Năng lượng Xanh AVES (founded 09/09/2026; Hanoi HQ; 250B VND / 30,000 m² EV factory & R&D Tech Lab in Hưng Yên; launching first smart e-bikes & e-motorcycles in Summer 2027).
-- **R&D Leadership Alignment:** AVES R&D focuses on smart EV architecture, BMS/powertrain electronics, IoT connectivity, Edge AI, and Vietnamese urban rider UX.
+- **Target Company:** Công ty Cổ phần Công nghệ và Năng lượng Xanh TDM (founded 09/09/2026; Hanoi HQ; 250B VND / 30,000 m² EV factory & R&D Tech Lab in Hưng Yên; launching first smart e-bikes & e-motorcycles in Summer 2027).
+- **R&D Leadership Alignment:** TDM R&D focuses on smart EV architecture, BMS/powertrain electronics, IoT connectivity, Edge AI, and Vietnamese urban rider UX.
 - **Core Problem Solved by VoltOS:**
   1. **Cost vs. Intelligence Trade-off:** Two-wheeler EVs cannot afford expensive automotive-grade Android head units with dedicated 4G+full map rendering on low-tier models. VoltOS runs on lightweight Embedded Linux, offloading heavy Google Maps routing to the rider's smartphone and streaming ultra-lightweight Turn-by-Turn packets.
   2. **Range Anxiety in Vietnam Urban Traffic:** Linear `SOC × nominal_range` fails drastically in Hanoi/HCMC stop-and-go traffic, heat, and aggressive throttle usage. VoltOS runs an offline **Edge AI Smart Range Estimator** directly on CAN telemetry.
@@ -31,7 +31,7 @@
 ## 3. Functional Requirements (MVP)
 
 ### FR-01: Vehicle-ID Authentication & Pairing
-- Each vehicle is registered with unique `vehicle_id` (e.g., `AVES-VN-2027-0001`, `AVES-VN-2027-0002`), `vin`, `model_name`, `vehicle_class`, and salted SHA-256 `pairing_pin_hash`.
+- Each vehicle is registered with unique `vehicle_id` (e.g., `TDM-VN-2027-0001`, `TDM-VN-2027-0002`), `vin`, `model_name`, `vehicle_class`, and salted SHA-256 `pairing_pin_hash`.
 - User logs into the React Native Companion App by entering `Vehicle ID` + `PIN`.
 - Backend (`core-cpp`) validates credentials, enforces brute-force lockout (5 fails → 30s lock), and issues a signed HMAC-SHA256 token bound to that `vehicle_id`.
 - Cockpit Kiosk displays current paired owner status / Vehicle ID badge without exposing credentials.
@@ -57,7 +57,7 @@
 ### FR-05: React Native Companion App
 - **Auth Screen:** Login with `Vehicle ID` + `PIN` (pre-filled quick-select demo Vehicle IDs + manual entry, validation, logout, session persistence).
 - **Tab 1 — Vehicle Status & Control:** Real-time telemetry (SOC, SOH, AI Dynamic Range, Pack Temp, Speed, ODO, Kickstand, Locked status), Remote Lock/Unlock, Anti-theft vibration alert, BMS fault push banner.
-- **Tab 2 — Navigation (Google Maps → Cockpit):** Google Maps integration via `MapProviderAdapter` (supports `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` + fallback Hanoi LEZ & AVES Swap Station routing), real-time Turn-by-Turn step streaming to Smart Cockpit.
+- **Tab 2 — Navigation (Google Maps → Cockpit):** Google Maps integration via `MapProviderAdapter` (supports `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` + fallback Hanoi LEZ & TDM Swap Station routing), real-time Turn-by-Turn step streaming to Smart Cockpit.
 - **Tab 3 — Warranty & Maintenance (e-Warranty):** Digital warranty card (VIN, Frame/Motor No., Battery Serial, Vehicle & Battery expiry dates), maintenance schedule milestones by ODO, service history log, submit warranty/roadside-rescue request.
 - **Tab 4 — Vehicle Info & Privacy:** Legal vehicle classification (`Luật 2024`), firmware/OS version, trip history summary, PDPL 2025 privacy toggles (GPS history, telemetry sharing, diagnostic logs) synced to vehicle core.
 

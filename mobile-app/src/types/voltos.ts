@@ -290,20 +290,20 @@ export interface DemoVehiclePreset {
 
 export const DEMO_VEHICLES: readonly DemoVehiclePreset[] = [
   {
-    vehicle_id: 'AVES-VN-2027-0001',
+    vehicle_id: 'TDM-VN-2027-0001',
     pin: '202701',
-    vin: 'RLVAV2027HN000001',
-    model_name: 'AVES Nova S1',
+    vin: 'RLVTD2027HN000001',
+    model_name: 'TDM Nova S1',
     vehicle_class: 'ELECTRIC_MOPED',
     owner_name: 'Nguyễn Minh Anh',
     legal_max_speed_kmh: 50,
     legal_max_power_w: 4000,
   },
   {
-    vehicle_id: 'AVES-VN-2027-0002',
+    vehicle_id: 'TDM-VN-2027-0002',
     pin: '202702',
-    vin: 'RLVAV2027HN000002',
-    model_name: 'AVES Nova Pro',
+    vin: 'RLVTD2027HN000002',
+    model_name: 'TDM Nova Pro',
     vehicle_class: 'ELECTRIC_MOTORCYCLE',
     owner_name: 'Trần Quốc Bảo',
     legal_max_speed_kmh: 85,

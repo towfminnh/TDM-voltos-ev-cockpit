@@ -52,7 +52,7 @@ echo "  VoltOS Full Stack Running"
 echo "  - C++ Core API / WS : http://localhost:8080"
 echo "  - Simulator API     : http://localhost:8090"
 echo "  - Web Kiosk Cockpit : http://localhost:5173"
-echo "  - Demo Vehicle ID   : AVES-VN-2027-0001  |  PIN: 202701"
+echo "  - Demo Vehicle ID   : TDM-VN-2027-0001  |  PIN: 202701"
 echo "  Press Ctrl+C to stop all services."
 echo "================================================================"
 

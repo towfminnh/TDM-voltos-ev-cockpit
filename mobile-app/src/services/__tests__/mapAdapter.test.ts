@@ -1,5 +1,5 @@
 /**
- * TC-APP-03: MapProviderAdapter (Google Maps Directions API + Hanoi LEZ / AVES Swap Station fallback)
+ * TC-APP-03: MapProviderAdapter (Google Maps Directions API + Hanoi LEZ / TDM Swap Station fallback)
  */
 
 import { describe, expect, it, vi } from 'vitest';
@@ -32,11 +32,11 @@ describe('TC-APP-03: MapProviderAdapter (Google Maps + VN Hanoi Fallback)', () =
     expect(route.destinationName).toBe('Hồ Hoàn Kiếm, Hà Nội');
     expect(route.inLezZone).toBe(true);
     expect(route.steps.length).toBeGreaterThanOrEqual(3);
-    expect(route.nearestStation).toContain('AVES Swap Station');
+    expect(route.nearestStation).toContain('TDM Swap Station');
 
-    const tbt = adapter.buildTbtPayload('AVES-VN-2027-0001', route, 1, true);
+    const tbt = adapter.buildTbtPayload('TDM-VN-2027-0001', route, 1, true);
     expect(tbt).toMatchObject({
-      vehicle_id: 'AVES-VN-2027-0001',
+      vehicle_id: 'TDM-VN-2027-0001',
       active: true,
       provider: 'VN_FALLBACK',
       destination: 'Hồ Hoàn Kiếm, Hà Nội',
@@ -47,7 +47,7 @@ describe('TC-APP-03: MapProviderAdapter (Google Maps + VN Hanoi Fallback)', () =
     expect(tbt.distance_m).toBeGreaterThan(0);
     expect(tbt.eta_min).toBeGreaterThan(0);
 
-    const stoppedTbt = adapter.buildTbtPayload('AVES-VN-2027-0001', route, 1, false);
+    const stoppedTbt = adapter.buildTbtPayload('TDM-VN-2027-0001', route, 1, false);
     expect(stoppedTbt.active).toBe(false);
     expect(stoppedTbt.eta_min).toBe(0);
     expect(stoppedTbt.remaining_km).toBe(0);
@@ -105,7 +105,7 @@ describe('TC-APP-03: MapProviderAdapter (Google Maps + VN Hanoi Fallback)', () =
     expect(route.steps[0].maneuver).toBe('TURN_RIGHT');
     expect(route.steps[0].instruction).toBe('Rẽ phải vào Phố Huế');
 
-    const payload = adapter.buildTbtPayload('AVES-VN-2027-0001', route, 0, true);
+    const payload = adapter.buildTbtPayload('TDM-VN-2027-0001', route, 0, true);
     expect(payload.provider).toBe('GOOGLE_MAPS');
     expect(payload.maneuver).toBe('TURN_RIGHT');
     expect(payload.in_lez_zone).toBe(true);
@@ -126,7 +126,7 @@ describe('TC-APP-03: MapProviderAdapter (Google Maps + VN Hanoi Fallback)', () =
     expect(route.steps.length).toBeGreaterThan(0);
   });
 
-  it('accurately detects Hanoi LEZ geofence and ranks nearest AVES Swap Stations', () => {
+  it('accurately detects Hanoi LEZ geofence and ranks nearest TDM Swap Stations', () => {
     // Hoàn Kiếm & Cửa Nam are inside LEZ
     expect(isPointInHanoiLez({ lat: 21.0285, lng: 105.8542 })).toBe(true);
     expect(isPointInHanoiLez({ lat: 21.0289, lng: 105.8428 })).toBe(true);
@@ -136,7 +136,7 @@ describe('TC-APP-03: MapProviderAdapter (Google Maps + VN Hanoi Fallback)', () =
     expect(isPointInHanoiLez({ lat: 20.9964, lng: 105.8505 })).toBe(false);
 
     const nearestToHoanKiem = findNearestSwapStation({ lat: 21.0285, lng: 105.8542 });
-    expect(nearestToHoanKiem.station.id).toBe('aves-trang-tien');
+    expect(nearestToHoanKiem.station.id).toBe('tdm-trang-tien');
     expect(nearestToHoanKiem.distanceKm).toBeLessThan(1.0);
 
     expect(stripHtmlInstructions('Rẽ trái <b>Phố Huế</b><div style="font-size:0.9em">LEZ</div>')).toBe(

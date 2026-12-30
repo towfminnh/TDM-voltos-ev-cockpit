@@ -1,7 +1,8 @@
 /**
- * Tab 1 — Vehicle Status & Smart Key
- * Live WebSocket telemetry, SOC/SOH/AI Dynamic Range/Temp/ODO/Kickstand cards,
- * Remote Lock/Unlock button, Theft Alarm & Critical BMS Alert banners.
+ * Tab 1 — Vehicle Status & Smart Key (TDM Precision Instrument)
+ * Live WebSocket telemetry, oversized SOC % with segmented LFP bar, AI Dynamic Range,
+ * tactile Smart Key control, Drive Mode segmented bar (ECO | NORMAL | SPORT),
+ * hairline telemetry ledger, and ISO 2575 Critical BMS / Theft alert banners.
  */
 
 import React, { useState } from 'react';
@@ -13,12 +14,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SegmentedSocBar, StatusTag, TdmMonogram } from '../components/TdmChrome';
 import {
   ApiError,
   VoltOsApiClient,
   type SocketConnectionState,
 } from '../services/apiClient';
-import { VOLTOS_COLORS, VOLTOS_RADIUS, VOLTOS_SPACING } from '../theme/theme';
+import { TABULAR_NUMS, TDM_COLORS, TDM_RADIUS, TDM_SPACING } from '../theme/theme';
 import type {
   AuthSession,
   MobileAlertEvent,
@@ -38,6 +40,12 @@ export interface VehicleScreenProps {
 
 const RIDE_MODES: readonly RideMode[] = ['ECO', 'NORMAL', 'SPORT'];
 
+const MODE_ACCENT: Record<RideMode, string> = {
+  ECO: TDM_COLORS.sageTeal,
+  NORMAL: TDM_COLORS.slateOptical,
+  SPORT: TDM_COLORS.vermilion,
+};
+
 export const VehicleScreen: React.FC<VehicleScreenProps> = ({
   apiClient,
   session,
@@ -55,6 +63,11 @@ export const VehicleScreen: React.FC<VehicleScreenProps> = ({
   const criticalFaults = telemetry?.safety.critical_faults ?? [];
   const hasCriticalFault = criticalFaults.length > 0;
   const speed = telemetry?.vcu.display_speed_kmh ?? 0;
+  const soc = telemetry?.bms.soc_pct ?? 0;
+  const currentMode: RideMode = telemetry?.vcu.ride_mode ?? 'NORMAL';
+
+  const socAccent =
+    soc <= 20 ? TDM_COLORS.isoRed : soc <= 40 ? TDM_COLORS.isoAmber : TDM_COLORS.textPrimary;
 
   const handleToggleLock = async () => {
     setCommandBusy(true);
@@ -131,69 +144,58 @@ export const VehicleScreen: React.FC<VehicleScreenProps> = ({
     }
   };
 
-  const soc = telemetry?.bms.soc_pct ?? 0;
-  const socColor =
-    soc <= 20 ? VOLTOS_COLORS.danger : soc <= 40 ? VOLTOS_COLORS.amber : VOLTOS_COLORS.voltGreen;
+  const socketTone =
+    socketStatus === 'LIVE' ? 'teal' : socketStatus === 'OFFLINE_DEMO' ? 'neutral' : 'amber';
+  const socketLabel =
+    socketStatus === 'LIVE'
+      ? 'WS LIVE'
+      : socketStatus === 'OFFLINE_DEMO'
+      ? 'OFFLINE DEMO'
+      : socketStatus;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Vehicle Header & Live Link Badges */}
-      <View style={styles.headerRow}>
-        <View>
-          <Text style={styles.vehicleModel}>{session.model_name}</Text>
-          <Text style={styles.vehicleId}>{session.vehicle_id}</Text>
+      {/* Vehicle Identity Header */}
+      <View style={styles.headerBand}>
+        <View style={styles.headerLeft}>
+          <TdmMonogram compact />
+          <View style={styles.identityMeta}>
+            <Text style={styles.vehicleModel}>{session.model_name}</Text>
+            <Text style={styles.vehicleId}>{session.vehicle_id}</Text>
+          </View>
         </View>
-        <View style={styles.badgeStack}>
-          <View
-            style={[
-              styles.statusPill,
-              socketStatus === 'LIVE'
-                ? styles.pillGreen
-                : socketStatus === 'OFFLINE_DEMO'
-                ? styles.pillCyan
-                : styles.pillAmber,
-            ]}
-          >
-            <Text style={styles.statusPillText}>
-              {socketStatus === 'LIVE'
-                ? '● WS LIVE'
-                : socketStatus === 'OFFLINE_DEMO'
-                ? '● OFFLINE DEMO'
-                : `● ${socketStatus}`}
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.statusPill,
-              telemetry?.ai.status === 'DEGRADED' ? styles.pillAmber : styles.pillGreen,
-            ]}
-          >
-            <Text style={styles.statusPillText}>
-              {telemetry?.ai.status === 'DEGRADED' ? 'AI FALLBACK' : 'ONNX AI LIVE'}
-            </Text>
-          </View>
+        <View style={styles.statusStack}>
+          <StatusTag label={socketLabel} tone={socketTone} withDot />
+          <StatusTag
+            label={telemetry?.ai.status === 'DEGRADED' ? 'AI FALLBACK' : 'ONNX AI'}
+            tone={telemetry?.ai.status === 'DEGRADED' ? 'amber' : 'teal'}
+          />
         </View>
       </View>
 
-      {/* Critical BMS Alert Banner (QCVN 31:2026/BXD) */}
+      {/* ISO 2575 Critical BMS Alert Banner */}
       {hasCriticalFault && (
         <View style={styles.criticalBanner}>
-          <Text style={styles.criticalTitle}>CRITICAL BMS SAFETY ALERT (QCVN 31:2026)</Text>
+          <Text style={styles.criticalTitle}>CRITICAL BMS ALERT · QCVN 31:2026</Text>
           <Text style={styles.criticalBody}>
-            Active Faults: {criticalFaults.join(', ')}. Stop safely immediately and contact AVES
+            Active Faults: {criticalFaults.join(', ')}. Stop safely immediately and request TDM
             Roadside Rescue.
           </Text>
-          <TouchableOpacity style={styles.rescueButton} onPress={onOpenRescueClaim}>
+          <TouchableOpacity
+            style={styles.rescueButton}
+            onPress={onOpenRescueClaim}
+            activeOpacity={0.85}
+          >
             <Text style={styles.rescueButtonText}>REQUEST ROADSIDE RESCUE</Text>
           </TouchableOpacity>
         </View>
       )}
 
-      {/* Push Alert Notification */}
+      {/* Push Alert Strip */}
       {latestAlert && !hasCriticalFault && (
         <View style={styles.alertBanner}>
           <Text style={styles.alertTitle}>
-            [{latestAlert.severity}] {latestAlert.code}
+            {latestAlert.severity} · {latestAlert.code}
           </Text>
           {latestAlert.message ? (
             <Text style={styles.alertBody}>{latestAlert.message}</Text>
@@ -204,179 +206,234 @@ export const VehicleScreen: React.FC<VehicleScreenProps> = ({
       {/* Anti-Theft IMU Alarm Banner */}
       {hasTheftAlarm && (
         <View style={styles.theftBanner}>
-          <View style={styles.theftHeader}>
-            <Text style={styles.theftTitle}>ANTI-THEFT VIBRATION ALARM ACTIVE</Text>
-            <Text style={styles.theftBody}>
-              Unauthorized tilt or shock detected on CAN 0x301 while locked.
-            </Text>
-          </View>
+          <Text style={styles.theftTitle}>ANTI-THEFT ALARM ACTIVE</Text>
+          <Text style={styles.theftBody}>
+            Unauthorized tilt or shock detected on CAN 0x301 while locked.
+          </Text>
           <TouchableOpacity
             style={styles.clearAlarmButton}
             onPress={handleClearTheftAlarm}
             disabled={commandBusy}
+            activeOpacity={0.85}
           >
             <Text style={styles.clearAlarmText}>CLEAR ALARM</Text>
           </TouchableOpacity>
         </View>
       )}
 
-      {/* Smart Key Hero Card */}
-      <View style={styles.heroCard}>
+      {/* Hero SOC % & AI Dynamic Range Fascia */}
+      <View style={styles.heroBand}>
         <View style={styles.heroTopRow}>
           <View>
-            <Text style={styles.cardEyebrow}>DIGITAL SMART KEY</Text>
-            <Text style={styles.stateTitle}>{telemetry?.state ?? 'CONNECTING...'}</Text>
-            <Text style={styles.stateSub}>
-              Speed: {speed} km/h • Kickstand:{' '}
-              {telemetry?.vcu.indicators.kickstand_down ? 'DOWN (Parked)' : 'UP (Ready)'}
-            </Text>
+            <Text style={styles.microLabel}>STATE OF CHARGE</Text>
+            <View style={styles.socHeroLine}>
+              <Text style={[styles.socHeroValue, { color: socAccent }]}>{soc.toFixed(0)}</Text>
+              <Text style={styles.socHeroUnit}>%</Text>
+            </View>
           </View>
-          <View style={[styles.lockBadge, isLocked ? styles.lockBadgeLocked : styles.lockBadgeOpen]}>
-            <Text style={styles.lockBadgeText}>{isLocked ? 'LOCKED' : 'UNLOCKED'}</Text>
-          </View>
-        </View>
-
-        <TouchableOpacity
-          style={[
-            styles.smartKeyButton,
-            isLocked ? styles.smartKeyUnlock : styles.smartKeyLock,
-            commandBusy && styles.disabledBtn,
-          ]}
-          onPress={handleToggleLock}
-          disabled={commandBusy}
-          activeOpacity={0.85}
-        >
-          {commandBusy ? (
-            <ActivityIndicator color={VOLTOS_COLORS.bg} />
-          ) : (
-            <Text style={styles.smartKeyButtonText}>
-              {isLocked ? 'UNLOCK VEHICLE (SMART KEY)' : 'REMOTE LOCK & ARM IMU'}
-            </Text>
-          )}
-        </TouchableOpacity>
-
-        {feedback && (
-          <Text style={[styles.feedbackText, feedback.isError && styles.feedbackError]}>
-            {feedback.text}
-          </Text>
-        )}
-      </View>
-
-      {/* Primary Battery & AI Dynamic Range Card */}
-      <View style={styles.batteryCard}>
-        <View style={styles.batteryTopRow}>
-          <View>
-            <Text style={styles.cardEyebrow}>BATTERY SOC & EDGE AI RANGE</Text>
-            <Text style={[styles.bigSoc, { color: socColor }]}>{soc.toFixed(1)}%</Text>
-          </View>
-          <View style={styles.aiRangeBlock}>
-            <Text style={styles.aiRangeLabel}>AI Dynamic Range</Text>
-            <Text style={styles.aiRangeValue}>
-              {(telemetry?.ai.dynamic_range_km ?? 0).toFixed(1)} km
-            </Text>
-            <Text style={styles.aiRangeSub}>
-              Linear: {(telemetry?.ai.linear_range_km ?? 0).toFixed(1)} km •{' '}
+          <View style={styles.rangeCol}>
+            <Text style={styles.microLabel}>AI DYNAMIC RANGE</Text>
+            <View style={styles.rangeLine}>
+              <Text style={styles.rangeValue}>
+                {(telemetry?.ai.dynamic_range_km ?? 0).toFixed(1)}
+              </Text>
+              <Text style={styles.rangeUnit}>km</Text>
+            </View>
+            <Text style={styles.rangeMeta}>
+              LIN {(telemetry?.ai.linear_range_km ?? 0).toFixed(1)} km ·{' '}
               {(telemetry?.ai.wh_per_km ?? 0).toFixed(1)} Wh/km
             </Text>
           </View>
         </View>
 
-        <View style={styles.socTrack}>
-          <View
-            style={[
-              styles.socFill,
-              { width: `${Math.max(2, Math.min(100, soc))}%`, backgroundColor: socColor },
-            ]}
+        <SegmentedSocBar socPct={soc} segments={20} showScale />
+
+        <View style={styles.bmsStrip}>
+          <View style={styles.bmsCell}>
+            <Text style={styles.bmsCellLabel}>SOH</Text>
+            <Text style={styles.bmsCellValue}>
+              {(telemetry?.bms.soh_pct ?? 0).toFixed(1)}%
+            </Text>
+          </View>
+          <View style={[styles.bmsCell, styles.bmsCellBorder]}>
+            <Text style={styles.bmsCellLabel}>PACK</Text>
+            <Text style={styles.bmsCellValue}>
+              {(telemetry?.bms.pack_voltage_v ?? 0).toFixed(1)} V
+            </Text>
+          </View>
+          <View style={[styles.bmsCell, styles.bmsCellBorder]}>
+            <Text style={styles.bmsCellLabel}>BMS AI</Text>
+            <Text
+              style={[
+                styles.bmsCellValue,
+                telemetry?.ai.bms_ai_status === 'ANOMALY'
+                  ? { color: TDM_COLORS.isoRed }
+                  : telemetry?.ai.bms_ai_status === 'WARNING'
+                  ? { color: TDM_COLORS.isoAmber }
+                  : { color: TDM_COLORS.sageTeal },
+              ]}
+            >
+              {telemetry?.ai.bms_ai_status ?? 'NORMAL'}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Tactile Smart Key Control Band */}
+      <View style={styles.band}>
+        <View style={styles.keyHeader}>
+          <View>
+            <Text style={styles.microLabel}>DIGITAL SMART KEY</Text>
+            <Text style={styles.stateValue}>{telemetry?.state ?? 'CONNECTING'}</Text>
+          </View>
+          <StatusTag
+            label={isLocked ? 'ARMED / LOCKED' : 'UNLOCKED'}
+            tone={isLocked ? 'vermilion' : 'teal'}
+            withDot
           />
         </View>
 
-        <View style={styles.bmsSubRow}>
-          <Text style={styles.bmsSubItem}>
-            SOH: {(telemetry?.bms.soh_pct ?? 0).toFixed(1)}%
-          </Text>
-          <Text style={styles.bmsSubItem}>
-            Voltage: {(telemetry?.bms.pack_voltage_v ?? 0).toFixed(1)} V
-          </Text>
-          <Text style={styles.bmsSubItem}>
-            BMS AI: {telemetry?.ai.bms_ai_status ?? 'NORMAL'}
+        <View style={styles.keyMetaRow}>
+          <Text style={styles.keyMetaText}>SPEED {speed} KM/H</Text>
+          <Text style={styles.keyMetaDot}>·</Text>
+          <Text style={styles.keyMetaText}>
+            KICKSTAND {telemetry?.vcu.indicators.kickstand_down ? 'DOWN' : 'UP'}
           </Text>
         </View>
+
+        <TouchableOpacity
+          style={[
+            styles.keyToggle,
+            isLocked ? styles.keyToggleUnlock : styles.keyToggleLock,
+            commandBusy && styles.disabledBtn,
+          ]}
+          onPress={handleToggleLock}
+          disabled={commandBusy}
+          activeOpacity={0.82}
+        >
+          {commandBusy ? (
+            <ActivityIndicator color={TDM_COLORS.textPrimary} />
+          ) : (
+            <View style={styles.keyToggleInner}>
+              <View
+                style={[
+                  styles.keySignalBar,
+                  {
+                    backgroundColor: isLocked ? TDM_COLORS.sageTeal : TDM_COLORS.vermilion,
+                  },
+                ]}
+              />
+              <Text style={styles.keyToggleLabel}>
+                {isLocked ? 'UNLOCK VEHICLE' : 'LOCK & ARM IMU'}
+              </Text>
+              <Text style={styles.keyToggleState}>{isLocked ? 'OPEN' : 'ARM'}</Text>
+            </View>
+          )}
+        </TouchableOpacity>
+
+        {feedback ? (
+          <Text style={[styles.feedbackText, feedback.isError && styles.feedbackError]}>
+            {feedback.text}
+          </Text>
+        ) : null}
       </View>
 
-      {/* Telemetry Metric Grid */}
-      <View style={styles.grid}>
-        <View style={styles.metricCard}>
-          <Text style={styles.metricLabel}>PACK TEMP</Text>
-          <Text
-            style={[
-              styles.metricValue,
-              (telemetry?.bms.pack_temp_c ?? 0) >= 55 && { color: VOLTOS_COLORS.danger },
-            ]}
-          >
-            {(telemetry?.bms.pack_temp_c ?? 0).toFixed(1)} °C
-          </Text>
-          <Text style={styles.metricSub}>
-            Cell Δ: {telemetry?.bms.cell_delta_mv ?? 0} mV
-          </Text>
-        </View>
-
-        <View style={styles.metricCard}>
-          <Text style={styles.metricLabel}>ODOMETER</Text>
-          <Text style={styles.metricValue}>
-            {(telemetry?.vcu.odometer_km ?? 0).toFixed(1)} km
-          </Text>
-          <Text style={styles.metricSub}>
-            Trip: {(telemetry?.vcu.trip_km ?? 0).toFixed(1)} km
-          </Text>
-        </View>
-
-        <View style={styles.metricCard}>
-          <Text style={styles.metricLabel}>KICKSTAND</Text>
-          <Text
-            style={[
-              styles.metricValue,
-              {
-                color: telemetry?.vcu.indicators.kickstand_down
-                  ? VOLTOS_COLORS.amber
-                  : VOLTOS_COLORS.voltGreen,
-              },
-            ]}
-          >
-            {telemetry?.vcu.indicators.kickstand_down ? 'DOWN' : 'UP'}
-          </Text>
-          <Text style={styles.metricSub}>
-            {telemetry?.vcu.indicators.ready ? 'Motor Ready' : 'Standby'}
-          </Text>
-        </View>
-
-        <View style={styles.metricCard}>
-          <Text style={styles.metricLabel}>POWER / REGEN</Text>
-          <Text style={styles.metricValue}>{telemetry?.vcu.power_w ?? 0} W</Text>
-          <Text style={styles.metricSub}>
-            Cycles: {telemetry?.bms.cycle_count ?? 0}
-          </Text>
-        </View>
-      </View>
-
-      {/* Drive Mode Selector */}
-      <View style={styles.modeCard}>
-        <Text style={styles.cardEyebrow}>DRIVE MODE CONTROL</Text>
-        <View style={styles.modeRow}>
-          {RIDE_MODES.map((mode) => {
-            const selected = telemetry?.vcu.ride_mode === mode;
+      {/* Drive Mode Segmented Bar (ECO | NORMAL | SPORT) */}
+      <View style={styles.band}>
+        <Text style={styles.microLabel}>DRIVE MODE</Text>
+        <View style={styles.modeTrack}>
+          {RIDE_MODES.map((mode, idx) => {
+            const selected = currentMode === mode;
+            const accent = MODE_ACCENT[mode];
             return (
               <TouchableOpacity
                 key={mode}
-                style={[styles.modePill, selected && styles.modePillActive]}
+                style={[
+                  styles.modeSegment,
+                  idx > 0 && styles.modeDivider,
+                  selected && styles.modeSegmentActive,
+                ]}
                 onPress={() => handleRideMode(mode)}
                 disabled={commandBusy}
+                activeOpacity={0.8}
               >
-                <Text style={[styles.modePillText, selected && styles.modePillTextActive]}>
+                <View
+                  style={[
+                    styles.modeTopRule,
+                    selected && { backgroundColor: accent },
+                  ]}
+                />
+                <Text
+                  style={[
+                    styles.modeText,
+                    selected && { color: accent },
+                  ]}
+                >
                   {mode}
                 </Text>
               </TouchableOpacity>
             );
           })}
+        </View>
+      </View>
+
+      {/* Hairline Telemetry Ledger (2x2 Matrix) */}
+      <View style={styles.ledgerSection}>
+        <Text style={styles.ledgerTitle}>TELEMETRY</Text>
+        <View style={styles.ledgerRow}>
+          <View style={styles.ledgerCell}>
+            <Text style={styles.metricLabel}>PACK TEMP</Text>
+            <Text
+              style={[
+                styles.metricValue,
+                (telemetry?.bms.pack_temp_c ?? 0) >= 55 && { color: TDM_COLORS.isoRed },
+              ]}
+            >
+              {(telemetry?.bms.pack_temp_c ?? 0).toFixed(1)} °C
+            </Text>
+            <Text style={styles.metricSub}>
+              CELL DELTA {telemetry?.bms.cell_delta_mv ?? 0} mV
+            </Text>
+          </View>
+
+          <View style={[styles.ledgerCell, styles.ledgerCellRight]}>
+            <Text style={styles.metricLabel}>ODOMETER</Text>
+            <Text style={styles.metricValue}>
+              {(telemetry?.vcu.odometer_km ?? 0).toFixed(1)} km
+            </Text>
+            <Text style={styles.metricSub}>
+              TRIP {(telemetry?.vcu.trip_km ?? 0).toFixed(1)} km
+            </Text>
+          </View>
+        </View>
+
+        <View style={[styles.ledgerRow, styles.ledgerRowBottom]}>
+          <View style={styles.ledgerCell}>
+            <Text style={styles.metricLabel}>KICKSTAND</Text>
+            <Text
+              style={[
+                styles.metricValue,
+                {
+                  color: telemetry?.vcu.indicators.kickstand_down
+                    ? TDM_COLORS.isoAmber
+                    : TDM_COLORS.sageTeal,
+                },
+              ]}
+            >
+              {telemetry?.vcu.indicators.kickstand_down ? 'DOWN' : 'UP'}
+            </Text>
+            <Text style={styles.metricSub}>
+              {telemetry?.vcu.indicators.ready ? 'MOTOR READY' : 'STANDBY'}
+            </Text>
+          </View>
+
+          <View style={[styles.ledgerCell, styles.ledgerCellRight]}>
+            <Text style={styles.metricLabel}>POWER / REGEN</Text>
+            <Text style={styles.metricValue}>{telemetry?.vcu.power_w ?? 0} W</Text>
+            <Text style={styles.metricSub}>
+              {telemetry?.bms.cycle_count ?? 0} CYCLES
+            </Text>
+          </View>
         </View>
       </View>
     </ScrollView>
@@ -386,334 +443,403 @@ export const VehicleScreen: React.FC<VehicleScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: VOLTOS_COLORS.bg,
+    backgroundColor: TDM_COLORS.bg,
   },
   content: {
-    padding: VOLTOS_SPACING.md,
-    paddingBottom: 32,
+    paddingBottom: 28,
   },
-  headerRow: {
+  headerBand: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: VOLTOS_SPACING.md,
+    alignItems: 'center',
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: 14,
+    backgroundColor: TDM_COLORS.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
+  },
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  identityMeta: {
+    justifyContent: 'center',
   },
   vehicleModel: {
-    color: VOLTOS_COLORS.textPrimary,
-    fontSize: 22,
-    fontWeight: '800',
+    color: TDM_COLORS.textPrimary,
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: -0.2,
   },
   vehicleId: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  badgeStack: {
-    alignItems: 'flex-end',
-    gap: 6,
-  },
-  statusPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: VOLTOS_RADIUS.pill,
-    borderWidth: 1,
-  },
-  pillGreen: {
-    backgroundColor: VOLTOS_COLORS.voltGreenDark,
-    borderColor: VOLTOS_COLORS.voltGreenBorder,
-  },
-  pillCyan: {
-    backgroundColor: VOLTOS_COLORS.evCyanDark,
-    borderColor: VOLTOS_COLORS.evCyan,
-  },
-  pillAmber: {
-    backgroundColor: VOLTOS_COLORS.amberDark,
-    borderColor: VOLTOS_COLORS.amber,
-  },
-  statusPillText: {
-    color: VOLTOS_COLORS.textPrimary,
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textMuted,
     fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.7,
+    fontWeight: '600',
+    letterSpacing: 0.6,
+    marginTop: 1,
+  },
+  statusStack: {
+    alignItems: 'flex-end',
+    gap: 4,
   },
   criticalBanner: {
-    backgroundColor: VOLTOS_COLORS.dangerDark,
-    borderColor: VOLTOS_COLORS.danger,
-    borderWidth: 1.5,
-    borderRadius: VOLTOS_RADIUS.md,
-    padding: 14,
-    marginBottom: VOLTOS_SPACING.md,
+    backgroundColor: TDM_COLORS.isoRedDark,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.isoRedBorder,
+    borderLeftWidth: 3,
+    borderLeftColor: TDM_COLORS.isoRed,
+    padding: TDM_SPACING.md,
   },
   criticalTitle: {
-    color: '#FCA5A5',
-    fontSize: 13,
-    fontWeight: '900',
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.isoRedText,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.9,
     marginBottom: 4,
   },
   criticalBody: {
-    color: VOLTOS_COLORS.white,
-    fontSize: 13,
+    color: TDM_COLORS.textPrimary,
+    fontSize: 12,
     lineHeight: 18,
   },
   rescueButton: {
     marginTop: 10,
-    backgroundColor: VOLTOS_COLORS.danger,
-    borderRadius: VOLTOS_RADIUS.sm,
+    backgroundColor: TDM_COLORS.isoRed,
+    borderRadius: TDM_RADIUS.xs,
     paddingVertical: 10,
     alignItems: 'center',
   },
   rescueButtonText: {
-    color: VOLTOS_COLORS.white,
-    fontSize: 12,
+    color: TDM_COLORS.textPrimary,
+    fontSize: 11,
     fontWeight: '800',
+    letterSpacing: 1.1,
   },
   alertBanner: {
-    backgroundColor: VOLTOS_COLORS.amberDark,
-    borderColor: VOLTOS_COLORS.amber,
-    borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.md,
-    padding: 12,
-    marginBottom: VOLTOS_SPACING.md,
+    backgroundColor: TDM_COLORS.isoAmberDark,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.isoAmberBorder,
+    borderLeftWidth: 3,
+    borderLeftColor: TDM_COLORS.isoAmber,
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: 10,
   },
   alertTitle: {
-    color: VOLTOS_COLORS.amber,
-    fontSize: 12,
-    fontWeight: '800',
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.isoAmberText,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.7,
   },
   alertBody: {
-    color: VOLTOS_COLORS.textPrimary,
+    color: TDM_COLORS.textPrimary,
     fontSize: 12,
     marginTop: 2,
   },
   theftBanner: {
-    backgroundColor: '#3B1206',
-    borderColor: VOLTOS_COLORS.amber,
-    borderWidth: 1.5,
-    borderRadius: VOLTOS_RADIUS.md,
-    padding: 14,
-    marginBottom: VOLTOS_SPACING.md,
-  },
-  theftHeader: {
-    marginBottom: 10,
+    backgroundColor: TDM_COLORS.isoRedDark,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.isoRedBorder,
+    borderLeftWidth: 3,
+    borderLeftColor: TDM_COLORS.isoAmber,
+    padding: TDM_SPACING.md,
   },
   theftTitle: {
-    color: VOLTOS_COLORS.amber,
-    fontSize: 13,
-    fontWeight: '900',
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.isoAmberText,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 0.9,
   },
   theftBody: {
-    color: VOLTOS_COLORS.textPrimary,
+    color: TDM_COLORS.textPrimary,
     fontSize: 12,
-    marginTop: 4,
+    marginTop: 3,
+    marginBottom: 10,
   },
   clearAlarmButton: {
-    backgroundColor: VOLTOS_COLORS.amber,
-    borderRadius: VOLTOS_RADIUS.sm,
+    backgroundColor: TDM_COLORS.isoAmber,
+    borderRadius: TDM_RADIUS.xs,
     paddingVertical: 9,
     alignItems: 'center',
   },
   clearAlarmText: {
-    color: VOLTOS_COLORS.bg,
-    fontSize: 12,
+    color: TDM_COLORS.bg,
+    fontSize: 11,
     fontWeight: '800',
+    letterSpacing: 1.1,
   },
-  heroCard: {
-    backgroundColor: VOLTOS_COLORS.surface,
-    borderColor: VOLTOS_COLORS.border,
-    borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.lg,
-    padding: VOLTOS_SPACING.md,
-    marginBottom: VOLTOS_SPACING.md,
+  heroBand: {
+    backgroundColor: TDM_COLORS.surface,
+    paddingHorizontal: TDM_SPACING.md,
+    paddingTop: TDM_SPACING.lg,
+    paddingBottom: TDM_SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
   },
   heroTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     marginBottom: 14,
   },
-  cardEyebrow: {
-    color: VOLTOS_COLORS.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1,
+  microLabel: {
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 1.1,
     marginBottom: 4,
   },
-  stateTitle: {
-    color: VOLTOS_COLORS.textPrimary,
-    fontSize: 22,
-    fontWeight: '800',
+  socHeroLine: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
   },
-  stateSub: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 12,
-    marginTop: 3,
+  socHeroValue: {
+    ...TABULAR_NUMS,
+    fontSize: 54,
+    fontWeight: '600',
+    lineHeight: 56,
+    letterSpacing: -2,
   },
-  lockBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: VOLTOS_RADIUS.sm,
-    borderWidth: 1,
+  socHeroUnit: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textMuted,
+    fontSize: 18,
+    fontWeight: '600',
+    marginLeft: 3,
   },
-  lockBadgeLocked: {
-    backgroundColor: VOLTOS_COLORS.amberDark,
-    borderColor: VOLTOS_COLORS.amber,
+  rangeCol: {
+    alignItems: 'flex-end',
   },
-  lockBadgeOpen: {
-    backgroundColor: VOLTOS_COLORS.voltGreenDark,
-    borderColor: VOLTOS_COLORS.voltGreen,
+  rangeLine: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
   },
-  lockBadgeText: {
-    color: VOLTOS_COLORS.textPrimary,
-    fontSize: 11,
-    fontWeight: '800',
+  rangeValue: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textPrimary,
+    fontSize: 28,
+    fontWeight: '600',
+    letterSpacing: -0.8,
   },
-  smartKeyButton: {
-    borderRadius: VOLTOS_RADIUS.md,
-    paddingVertical: 14,
+  rangeUnit: {
+    color: TDM_COLORS.textSecondary,
+    fontSize: 13,
+    fontWeight: '600',
+    marginLeft: 4,
+  },
+  rangeMeta: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
+    marginTop: 2,
+  },
+  bmsStrip: {
+    flexDirection: 'row',
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: TDM_COLORS.border,
+  },
+  bmsCell: {
+    flex: 1,
+  },
+  bmsCellBorder: {
+    borderLeftWidth: 1,
+    borderLeftColor: TDM_COLORS.border,
+    paddingLeft: 12,
+  },
+  bmsCellLabel: {
+    color: TDM_COLORS.textMuted,
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 1,
+    marginBottom: 2,
+  },
+  bmsCellValue: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textPrimary,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  band: {
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: TDM_SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
+  },
+  keyHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
-  smartKeyLock: {
-    backgroundColor: VOLTOS_COLORS.evCyan,
-  },
-  smartKeyUnlock: {
-    backgroundColor: VOLTOS_COLORS.voltGreen,
-  },
-  disabledBtn: {
-    opacity: 0.6,
-  },
-  smartKeyButtonText: {
-    color: VOLTOS_COLORS.bg,
-    fontSize: 13,
-    fontWeight: '800',
-    letterSpacing: 0.6,
-  },
-  feedbackText: {
-    color: VOLTOS_COLORS.voltGreen,
-    fontSize: 12,
+  stateValue: {
+    color: TDM_COLORS.textPrimary,
+    fontSize: 20,
     fontWeight: '600',
-    marginTop: 10,
+    letterSpacing: 0.4,
   },
-  feedbackError: {
-    color: '#FCA5A5',
-  },
-  batteryCard: {
-    backgroundColor: VOLTOS_COLORS.surface,
-    borderColor: VOLTOS_COLORS.border,
-    borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.lg,
-    padding: VOLTOS_SPACING.md,
-    marginBottom: VOLTOS_SPACING.md,
-  },
-  batteryTopRow: {
+  keyMetaRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    marginBottom: 12,
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 6,
+    marginBottom: 14,
   },
-  bigSoc: {
-    fontSize: 36,
-    fontWeight: '900',
-  },
-  aiRangeBlock: {
-    alignItems: 'flex-end',
-  },
-  aiRangeLabel: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 11,
+  keyMetaText: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textSecondary,
+    fontSize: 10,
     fontWeight: '600',
+    letterSpacing: 0.8,
   },
-  aiRangeValue: {
-    color: VOLTOS_COLORS.textPrimary,
-    fontSize: 22,
-    fontWeight: '800',
+  keyMetaDot: {
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
   },
-  aiRangeSub: {
-    color: VOLTOS_COLORS.textMuted,
-    fontSize: 11,
-  },
-  socTrack: {
-    height: 10,
-    backgroundColor: VOLTOS_COLORS.surfaceElevated,
-    borderRadius: VOLTOS_RADIUS.pill,
+  keyToggle: {
+    height: 48,
+    borderRadius: TDM_RADIUS.sm,
+    borderWidth: 1,
+    justifyContent: 'center',
     overflow: 'hidden',
-    marginBottom: 12,
   },
-  socFill: {
+  keyToggleLock: {
+    backgroundColor: TDM_COLORS.surfaceElevated,
+    borderColor: TDM_COLORS.vermilionBorder,
+  },
+  keyToggleUnlock: {
+    backgroundColor: TDM_COLORS.sageTealDark,
+    borderColor: TDM_COLORS.sageTealBorder,
+  },
+  keyToggleInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
     height: '100%',
-    borderRadius: VOLTOS_RADIUS.pill,
+    paddingRight: 14,
   },
-  bmsSubRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  keySignalBar: {
+    width: 4,
+    height: '100%',
+    marginRight: 14,
   },
-  bmsSubItem: {
-    color: VOLTOS_COLORS.textSecondary,
+  keyToggleLabel: {
+    flex: 1,
+    color: TDM_COLORS.textPrimary,
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
+    letterSpacing: 1.2,
   },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 10,
-    marginBottom: VOLTOS_SPACING.md,
-  },
-  metricCard: {
-    width: '48%',
-    backgroundColor: VOLTOS_COLORS.surface,
-    borderColor: VOLTOS_COLORS.border,
-    borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.md,
-    padding: 14,
-  },
-  metricLabel: {
-    color: VOLTOS_COLORS.textMuted,
+  keyToggleState: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textSecondary,
     fontSize: 10,
     fontWeight: '700',
-    letterSpacing: 0.9,
+    letterSpacing: 1,
+  },
+  disabledBtn: {
+    opacity: 0.55,
+  },
+  feedbackText: {
+    color: TDM_COLORS.sageTeal,
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 9,
+  },
+  feedbackError: {
+    color: TDM_COLORS.isoRedText,
+  },
+  modeTrack: {
+    flexDirection: 'row',
+    marginTop: 6,
+    borderWidth: 1,
+    borderColor: TDM_COLORS.border,
+    borderRadius: TDM_RADIUS.sm,
+    backgroundColor: TDM_COLORS.surface,
+    overflow: 'hidden',
+  },
+  modeSegment: {
+    flex: 1,
+    paddingVertical: 13,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  modeDivider: {
+    borderLeftWidth: 1,
+    borderLeftColor: TDM_COLORS.border,
+  },
+  modeSegmentActive: {
+    backgroundColor: TDM_COLORS.surfaceElevated,
+  },
+  modeTopRule: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 2,
+    backgroundColor: 'transparent',
+  },
+  modeText: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textMuted,
+    fontSize: 12,
+    fontWeight: '700',
+    letterSpacing: 1.2,
+  },
+  ledgerSection: {
+    paddingTop: TDM_SPACING.md,
+  },
+  ledgerTitle: {
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 1.1,
+    paddingHorizontal: TDM_SPACING.md,
+    marginBottom: 8,
+  },
+  ledgerRow: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    borderTopColor: TDM_COLORS.border,
+    backgroundColor: TDM_COLORS.surface,
+  },
+  ledgerRowBottom: {
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
+  },
+  ledgerCell: {
+    flex: 1,
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: 14,
+  },
+  ledgerCellRight: {
+    borderLeftWidth: 1,
+    borderLeftColor: TDM_COLORS.border,
+  },
+  metricLabel: {
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 1,
     marginBottom: 6,
   },
   metricValue: {
-    color: VOLTOS_COLORS.textPrimary,
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textPrimary,
     fontSize: 20,
-    fontWeight: '800',
+    fontWeight: '600',
+    letterSpacing: -0.4,
   },
   metricSub: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 11,
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textSecondary,
+    fontSize: 10,
     marginTop: 4,
-  },
-  modeCard: {
-    backgroundColor: VOLTOS_COLORS.surface,
-    borderColor: VOLTOS_COLORS.border,
-    borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.lg,
-    padding: VOLTOS_SPACING.md,
-  },
-  modeRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 8,
-  },
-  modePill: {
-    flex: 1,
-    paddingVertical: 11,
-    borderRadius: VOLTOS_RADIUS.sm,
-    backgroundColor: VOLTOS_COLORS.surfaceElevated,
-    borderWidth: 1,
-    borderColor: VOLTOS_COLORS.border,
-    alignItems: 'center',
-  },
-  modePillActive: {
-    backgroundColor: VOLTOS_COLORS.voltGreenDark,
-    borderColor: VOLTOS_COLORS.voltGreen,
-  },
-  modePillText: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  modePillTextActive: {
-    color: VOLTOS_COLORS.voltGreen,
+    letterSpacing: 0.4,
   },
 });

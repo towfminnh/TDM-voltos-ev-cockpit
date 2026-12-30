@@ -136,7 +136,7 @@ sequenceDiagram
     participant Core as voltos_core (C++ :8080)
     participant Kiosk as cockpit-kiosk
 
-    Rider->>Adapter: Select Destination (e.g., Hồ Hoàn Kiếm / AVES Swap Station)
+    Rider->>Adapter: Select Destination (e.g., Hồ Hoàn Kiếm / TDM Swap Station)
     Adapter->>Adapter: Fetch route via Google Directions API (if key set)<br/>or Hanoi Route Engine fallback + check LEZ Geofence
     Adapter-->>Rider: Render route polyline, LEZ badge & steps on phone
     Rider->>Core: POST /api/v1/navigation/tbt (Bearer Token)<br/>{ active: true, destination, maneuver: "TURN_RIGHT", distance_m: 180,<br/>street_name: "Phố Huế", eta_min: 12, in_lez_zone: true, nearest_station }
@@ -192,16 +192,16 @@ All multi-byte integers are **Little-Endian**. Frame size is always **8 data byt
 
 ### 3.1 Demo Vehicle Registry (`config/vehicle_registry.json`)
 - **Vehicle 1 (Default Active Cockpit):**
-  - `vehicle_id`: `"AVES-VN-2027-0001"`
-  - `vin`: `"RLVAV2027HN000001"`
-  - `model_name`: `"AVES Nova S1"`
+  - `vehicle_id`: `"TDM-VN-2027-0001"`
+  - `vin`: `"RLVTD2027HN000001"`
+  - `model_name`: `"TDM Nova S1"`
   - `vehicle_class`: `"ELECTRIC_MOPED"` (≤ 4000W, ≤ 50 km/h per Luật 2024)
   - `demo_pin`: `"202701"` (stored ONLY as salted SHA-256 hash in registry)
   - `owner_name`: `"Nguyễn Minh Anh"`
 - **Vehicle 2 (Multi-Vehicle Isolation Test Target):**
-  - `vehicle_id`: `"AVES-VN-2027-0002"`
-  - `vin`: `"RLVAV2027HN000002"`
-  - `model_name`: `"AVES Nova Pro"`
+  - `vehicle_id`: `"TDM-VN-2027-0002"`
+  - `vin`: `"RLVTD2027HN000002"`
+  - `model_name`: `"TDM Nova Pro"`
   - `vehicle_class`: `"ELECTRIC_MOTORCYCLE"` (> 4000W, up to 85 km/h)
   - `demo_pin`: `"202702"`
   - `owner_name`: `"Trần Quốc Bảo"`
@@ -232,9 +232,9 @@ All multi-byte integers are **Little-Endian**. Frame size is always **8 data byt
 ```json
 {
   "timestamp_ms": 1798600000000,
-  "vehicle_id": "AVES-VN-2027-0001",
-  "vin": "RLVAV2027HN000001",
-  "model_name": "AVES Nova S1",
+  "vehicle_id": "TDM-VN-2027-0001",
+  "vin": "RLVTD2027HN000001",
+  "model_name": "TDM Nova S1",
   "vehicle_class": "ELECTRIC_MOPED",
   "state": "DRIVING",
   "compliance": {
@@ -300,7 +300,7 @@ All multi-byte integers are **Little-Endian**. Frame size is always **8 data byt
     "eta_min": 12,
     "remaining_km": 4.2,
     "in_lez_zone": true,
-    "nearest_station": "AVES Swap Station - Tràng Tiền (0.4 km)"
+    "nearest_station": "TDM Swap Station - Tràng Tiền (0.4 km)"
   },
   "paired_app_connected": true
 }

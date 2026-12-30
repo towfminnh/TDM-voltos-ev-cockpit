@@ -20,8 +20,8 @@ function mockJsonResponse(body: unknown, status = 200): Response {
 
 describe('TC-APP-02: Vehicle-ID + PIN Authentication & Session Scoping', () => {
   it('validates Vehicle ID and PIN formats strictly', () => {
-    expect(validateVehicleId('AVES-VN-2027-0001').valid).toBe(true);
-    expect(validateVehicleId('aves-vn-2027-0002').valid).toBe(true);
+    expect(validateVehicleId('TDM-VN-2027-0001').valid).toBe(true);
+    expect(validateVehicleId('tdm-vn-2027-0002').valid).toBe(true);
     expect(validateVehicleId('').valid).toBe(false);
     expect(validateVehicleId('INVALID-ID').valid).toBe(false);
 
@@ -31,14 +31,14 @@ describe('TC-APP-02: Vehicle-ID + PIN Authentication & Session Scoping', () => {
     expect(validatePin('abc123').valid).toBe(false);
   });
 
-  it('authenticates AVES-VN-2027-0001 via POST /api/v1/auth/login, persists Bearer session, and logs out', async () => {
+  it('authenticates TDM-VN-2027-0001 via POST /api/v1/auth/login, persists Bearer session, and logs out', async () => {
     const fetchMock = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(
         mockJsonResponse({
           token: 'hmac-token-0001',
-          vehicle_id: 'AVES-VN-2027-0001',
-          vin: 'RLVAV2027HN000001',
-          model_name: 'AVES Nova S1',
+          vehicle_id: 'TDM-VN-2027-0001',
+          vin: 'RLVTD2027HN000001',
+          model_name: 'TDM Nova S1',
           vehicle_class: 'ELECTRIC_MOPED',
           owner_name: 'Nguyễn Minh Anh',
           expires_at: '2027-01-01T00:00:00Z',
@@ -46,9 +46,9 @@ describe('TC-APP-02: Vehicle-ID + PIN Authentication & Session Scoping', () => {
       )
       .mockResolvedValueOnce(
         mockJsonResponse({
-          vehicle_id: 'AVES-VN-2027-0001',
-          vin: 'RLVAV2027HN000001',
-          model_name: 'AVES Nova S1',
+          vehicle_id: 'TDM-VN-2027-0001',
+          vin: 'RLVTD2027HN000001',
+          model_name: 'TDM Nova S1',
           vehicle_class: 'ELECTRIC_MOPED',
           owner_name: 'Nguyễn Minh Anh',
         })
@@ -60,11 +60,11 @@ describe('TC-APP-02: Vehicle-ID + PIN Authentication & Session Scoping', () => {
       fetchImpl: fetchMock,
     });
 
-    const session = await client.login('AVES-VN-2027-0001', '202701');
-    expect(session.vehicle_id).toBe('AVES-VN-2027-0001');
+    const session = await client.login('TDM-VN-2027-0001', '202701');
+    expect(session.vehicle_id).toBe('TDM-VN-2027-0001');
     expect(session.token).toBe('hmac-token-0001');
     expect(session.offline_mode).toBe(false);
-    expect(client.getSession()?.vehicle_id).toBe('AVES-VN-2027-0001');
+    expect(client.getSession()?.vehicle_id).toBe('TDM-VN-2027-0001');
 
     const me = await client.getMe();
     expect(me.owner_name).toBe('Nguyễn Minh Anh');
@@ -105,13 +105,13 @@ describe('TC-APP-02: Vehicle-ID + PIN Authentication & Session Scoping', () => {
 
     const client = new VoltOsApiClient({ fetchImpl: fetchMock });
 
-    await expect(client.login('AVES-VN-2027-0001', '999999')).rejects.toMatchObject({
+    await expect(client.login('TDM-VN-2027-0001', '999999')).rejects.toMatchObject({
       status: 401,
       code: 'INVALID_CREDENTIALS',
       attemptsRemaining: 3,
     });
 
-    await expect(client.login('AVES-VN-2027-0001', '999999')).rejects.toMatchObject({
+    await expect(client.login('TDM-VN-2027-0001', '999999')).rejects.toMatchObject({
       status: 429,
       code: 'ACCOUNT_LOCKED',
       retryAfterSec: 30,
@@ -125,7 +125,7 @@ describe('TC-APP-02: Vehicle-ID + PIN Authentication & Session Scoping', () => {
     // 4 invalid attempts -> 401 with decreasing remaining count
     for (let i = 1; i <= 4; i += 1) {
       await expect(
-        client.login('AVES-VN-2027-0002', '000000', { allowOfflineFallback: true })
+        client.login('TDM-VN-2027-0002', '000000', { allowOfflineFallback: true })
       ).rejects.toMatchObject({
         status: 401,
         code: 'INVALID_CREDENTIALS',
@@ -135,7 +135,7 @@ describe('TC-APP-02: Vehicle-ID + PIN Authentication & Session Scoping', () => {
 
     // 5th consecutive failed attempt -> 429 lockout
     await expect(
-      client.login('AVES-VN-2027-0002', '000000', { allowOfflineFallback: true })
+      client.login('TDM-VN-2027-0002', '000000', { allowOfflineFallback: true })
     ).rejects.toMatchObject({
       status: 429,
       code: 'ACCOUNT_LOCKED',
@@ -143,11 +143,11 @@ describe('TC-APP-02: Vehicle-ID + PIN Authentication & Session Scoping', () => {
     });
 
     // Meanwhile vehicle 0001 can still authenticate cleanly in offline demo mode
-    const session = await client.login('AVES-VN-2027-0001', '202701', {
+    const session = await client.login('TDM-VN-2027-0001', '202701', {
       allowOfflineFallback: true,
     });
     expect(session.offline_mode).toBe(true);
-    expect(session.vehicle_id).toBe('AVES-VN-2027-0001');
+    expect(session.vehicle_id).toBe('TDM-VN-2027-0001');
     expect(client.isOfflineDemoMode()).toBe(true);
   });
 
@@ -156,9 +156,9 @@ describe('TC-APP-02: Vehicle-ID + PIN Authentication & Session Scoping', () => {
       .mockResolvedValueOnce(
         mockJsonResponse({
           token: 'hmac-token-0001',
-          vehicle_id: 'AVES-VN-2027-0001',
-          vin: 'RLVAV2027HN000001',
-          model_name: 'AVES Nova S1',
+          vehicle_id: 'TDM-VN-2027-0001',
+          vin: 'RLVTD2027HN000001',
+          model_name: 'TDM Nova S1',
           vehicle_class: 'ELECTRIC_MOPED',
           owner_name: 'Nguyễn Minh Anh',
           expires_at: '2027-01-01T00:00:00Z',
@@ -169,17 +169,17 @@ describe('TC-APP-02: Vehicle-ID + PIN Authentication & Session Scoping', () => {
       );
 
     const client = new VoltOsApiClient({ fetchImpl: fetchMock });
-    await client.login('AVES-VN-2027-0001', '202701');
+    await client.login('TDM-VN-2027-0001', '202701');
 
     await expect(
-      client.sendVehicleCommand('LOCK', undefined, 'AVES-VN-2027-0002')
+      client.sendVehicleCommand('LOCK', undefined, 'TDM-VN-2027-0002')
     ).rejects.toBeInstanceOf(ApiError);
 
     // Offline mode also strictly rejects cross-vehicle commands
     const offlineClient = new VoltOsApiClient();
-    await offlineClient.login('AVES-VN-2027-0001', '202701', { forceOffline: true });
+    await offlineClient.login('TDM-VN-2027-0001', '202701', { forceOffline: true });
     await expect(
-      offlineClient.sendVehicleCommand('LOCK', undefined, 'AVES-VN-2027-0002')
+      offlineClient.sendVehicleCommand('LOCK', undefined, 'TDM-VN-2027-0002')
     ).rejects.toMatchObject({
       status: 403,
       code: 'VEHICLE_SCOPE_MISMATCH',

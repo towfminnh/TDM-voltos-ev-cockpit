@@ -1,17 +1,19 @@
 import React from 'react';
-import type { TelemetrySnapshot } from '../types/telemetry';
+import type { RideMode, TelemetrySnapshot } from '../types/telemetry';
+import { LockIcon } from './Icons';
 
 export interface AutomotiveClusterProps {
   telemetry: TelemetrySnapshot;
   isMotionLocked: boolean;
 }
 
+const RIDE_MODES: RideMode[] = ['ECO', 'NORMAL', 'SPORT'];
 const MAX_DRIVE_POWER_W = 4000;
 const MAX_REGEN_POWER_W = 1500;
 
-const CX = 180;
-const CY = 172;
-const RADIUS = 136;
+const CX = 200;
+const CY = 182;
+const RADIUS = 150;
 
 /**
  * Polar angle convention: 0 deg = 3 o'clock, angles increase clockwise in SVG.
@@ -32,7 +34,13 @@ function polarToCartesian(cx: number, cy: number, r: number, angleDeg: number) {
   };
 }
 
-function describeArc(cx: number, cy: number, r: number, startDeg: number, endDeg: number): string {
+function describeArc(
+  cx: number,
+  cy: number,
+  r: number,
+  startDeg: number,
+  endDeg: number,
+): string {
   const clampedStart = Math.min(startDeg, endDeg);
   const clampedEnd = Math.max(startDeg, endDeg);
   if (Math.abs(clampedEnd - clampedStart) < 0.2) {
@@ -52,7 +60,10 @@ export const AutomotiveCluster: React.FC<AutomotiveClusterProps> = ({
   const powerW = vcu.power_w;
   const isRegen = powerW < -10;
 
-  const driveRatio = Math.max(0, Math.min(1, powerW / Math.max(1000, compliance.legal_max_power_w || MAX_DRIVE_POWER_W)));
+  const driveRatio = Math.max(
+    0,
+    Math.min(1, powerW / Math.max(1000, compliance.legal_max_power_w || MAX_DRIVE_POWER_W)),
+  );
   const regenRatio = Math.max(0, Math.min(1, Math.abs(Math.min(0, powerW)) / MAX_REGEN_POWER_W));
 
   const fullTrackPath = describeArc(CX, CY, RADIUS, START_ANGLE, END_ANGLE);
@@ -66,21 +77,24 @@ export const AutomotiveCluster: React.FC<AutomotiveClusterProps> = ({
     : describeArc(CX, CY, RADIUS, ZERO_ANGLE, activeDriveEnd);
 
   const indicatorAngle = isRegen ? activeRegenStart : activeDriveEnd;
-  const indicatorDot = polarToCartesian(CX, CY, RADIUS, indicatorAngle);
+  // Precision radial needle bar intersecting the arc ring
+  const needleInner = polarToCartesian(CX, CY, RADIUS - 11, indicatorAngle);
+  const needleOuter = polarToCartesian(CX, CY, RADIUS + 12, indicatorAngle);
 
-  // Tick marks along outer dial
-  const ticks = Array.from({ length: 17 }, (_, idx) => {
-    const angle = START_ANGLE + (idx / 16) * (END_ANGLE - START_ANGLE);
+  // 24 fine hairline ticks along outer calibration ring (major ticks every 4th)
+  const ticks = Array.from({ length: 25 }, (_, idx) => {
+    const angle = START_ANGLE + (idx / 24) * (END_ANGLE - START_ANGLE);
     const isMajor = idx % 4 === 0;
-    const pOuter = polarToCartesian(CX, CY, RADIUS + 12, angle);
-    const pInner = polarToCartesian(CX, CY, RADIUS + (isMajor ? 4 : 7), angle);
+    const pOuter = polarToCartesian(CX, CY, RADIUS + 18, angle);
+    const pInner = polarToCartesian(CX, CY, RADIUS + (isMajor ? 7 : 11), angle);
     return { idx, isMajor, pOuter, pInner };
   });
 
-  const zeroMarkerOuter = polarToCartesian(CX, CY, RADIUS + 13, ZERO_ANGLE);
-  const zeroMarkerInner = polarToCartesian(CX, CY, RADIUS - 11, ZERO_ANGLE);
-  const regenLabelPos = polarToCartesian(CX, CY, RADIUS - 26, 174);
-  const pwrLabelPos = polarToCartesian(CX, CY, RADIUS - 28, 362);
+  const zeroMarkerOuter = polarToCartesian(CX, CY, RADIUS + 19, ZERO_ANGLE);
+  const zeroMarkerInner = polarToCartesian(CX, CY, RADIUS - 13, ZERO_ANGLE);
+  const regenLabelPos = polarToCartesian(CX, CY, RADIUS - 26, 178);
+  const zeroLabelPos = polarToCartesian(CX, CY, RADIUS - 25, ZERO_ANGLE);
+  const pwrLabelPos = polarToCartesian(CX, CY, RADIUS - 26, 362);
 
   const formattedPowerKw = `${powerW > 0 ? '+' : ''}${(powerW / 1000).toFixed(2)} kW`;
 
@@ -90,151 +104,161 @@ export const AutomotiveCluster: React.FC<AutomotiveClusterProps> = ({
       aria-label="Primary Speedometer and Power Gauge"
       data-testid="automotive-cluster"
     >
-      {/* Top Mode & State Row */}
-      <div className="cluster-top-strip">
-        <div className="drive-mode-pill" data-testid="drive-mode-badge">
-          <span className="drive-mode-dot" aria-hidden="true" />
-          <span>{vcu.ride_mode}</span>
+      {/* Top Rail: Segmented Drive Mode Indicator, Model Spec & Vehicle State */}
+      <div className="cluster-top-rail">
+        <div className="mode-segmented" role="group" aria-label="Active Ride Mode">
+          {RIDE_MODES.map((mode) => {
+            const isActive = vcu.ride_mode === mode;
+            return (
+              <span
+                key={mode}
+                className={`mode-segment ${isActive ? 'mode-segment--active' : ''}`}
+                data-testid={isActive ? 'drive-mode-badge' : undefined}
+                aria-current={isActive ? 'true' : undefined}
+              >
+                {mode}
+              </span>
+            );
+          })}
         </div>
 
-        <span className="card-eyebrow">
-          {telemetry.model_name} • MAX {compliance.legal_max_speed_kmh} KM/H
+        <span className="model-spec-label">
+          {telemetry.model_name} &middot; MAX {compliance.legal_max_speed_kmh} KM/H
         </span>
 
         <span
-          className={`state-pill ${state === 'CRITICAL_FAULT' ? 'state-pill--fault' : ''}`}
+          className={`state-tag ${state === 'CRITICAL_FAULT' ? 'state-tag--fault' : ''}`}
           data-testid="vehicle-state-badge"
         >
           {state}
         </span>
       </div>
 
-      {/* Curved SVG Power / Regen Arc Gauge + Tabular Digital Speedometer */}
+      {/* Mechanical Flat Tick-Ring 240° Power/Regen Gauge + Tabular Speedometer */}
       <div className="gauge-stage">
         <svg
           className="gauge-svg"
-          viewBox="0 0 360 285"
+          viewBox="0 0 400 300"
           role="img"
           aria-label={`Power gauge reading ${formattedPowerKw}`}
         >
-          <defs>
-            <linearGradient id="drivePowerGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="var(--mode-accent)" />
-              <stop offset="100%" stopColor="var(--mode-accent-secondary)" />
-            </linearGradient>
-            <filter id="arcGlow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="3.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          {/* Subtle Inner Concentric Ring */}
+          {/* Subtle Concentric Hairline Reference Ring */}
           <circle
             cx={CX}
             cy={CY}
-            r={RADIUS - 22}
+            r={RADIUS - 18}
             fill="none"
             stroke="var(--gauge-inner-ring)"
-            strokeWidth="1.5"
+            strokeWidth="1"
           />
 
-          {/* Outer Scale Ticks */}
+          {/* 24 Fine Hairline Outer Calibration Ticks + Major Ticks */}
           {ticks.map((t) => (
             <line
               key={t.idx}
-              x1={t.pInner.x}
-              y1={t.pInner.y}
-              x2={t.pOuter.x}
-              y2={t.pOuter.y}
-              stroke="var(--gauge-tick)"
-              strokeWidth={t.isMajor ? 2.2 : 1.2}
-              strokeLinecap="round"
+              x1={t.pInner.x.toFixed(2)}
+              y1={t.pInner.y.toFixed(2)}
+              x2={t.pOuter.x.toFixed(2)}
+              y2={t.pOuter.y.toFixed(2)}
+              stroke={t.isMajor ? 'var(--gauge-tick-major)' : 'var(--gauge-tick)'}
+              strokeWidth={t.isMajor ? 1.8 : 1}
+              strokeLinecap="butt"
             />
           ))}
 
-          {/* Base Full Track */}
+          {/* Base Full Track — Crisp Flat Machined Arc */}
           <path
             d={fullTrackPath}
             fill="none"
             stroke="var(--gauge-track)"
-            strokeWidth="15"
-            strokeLinecap="round"
+            strokeWidth="10"
+            strokeLinecap="butt"
           />
 
-          {/* Subtle Regen Zone Base Tint */}
+          {/* Regen Zone Subtle Base Tint */}
           <path
             d={regenTrackPath}
             fill="none"
-            stroke="var(--regen-green)"
-            strokeOpacity="0.24"
-            strokeWidth="15"
-            strokeLinecap="round"
+            stroke="var(--regen-teal)"
+            strokeOpacity="0.22"
+            strokeWidth="10"
+            strokeLinecap="butt"
           />
 
-          {/* Zero Power Calibration Tick */}
-          <line
-            x1={zeroMarkerInner.x}
-            y1={zeroMarkerInner.y}
-            x2={zeroMarkerOuter.x}
-            y2={zeroMarkerOuter.y}
-            stroke="var(--text-secondary)"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-          />
-
-          {/* Active Power or Regen Arc */}
+          {/* Active Power or Regen Arc — Flat Precision Stroke (Zero Glow) */}
           {activeArcPath && (
             <path
               className="gauge-arc-active"
               d={activeArcPath}
               fill="none"
-              stroke={isRegen ? 'var(--regen-green)' : 'url(#drivePowerGrad)'}
-              strokeWidth="15"
-              strokeLinecap="round"
-              filter="url(#arcGlow)"
+              stroke={isRegen ? 'var(--regen-teal)' : 'var(--mode-accent)'}
+              strokeWidth="10"
+              strokeLinecap="butt"
               data-testid="power-regen-arc"
             />
           )}
 
-          {/* Active Tip Marker */}
-          <circle
-            cx={indicatorDot.x}
-            cy={indicatorDot.y}
-            r="5.5"
-            fill={isRegen ? 'var(--regen-green)' : 'var(--mode-accent-secondary)'}
-            stroke="var(--bg-surface)"
-            strokeWidth="2"
+          {/* Zero Power Calibration Rule */}
+          <line
+            x1={zeroMarkerInner.x.toFixed(2)}
+            y1={zeroMarkerInner.y.toFixed(2)}
+            x2={zeroMarkerOuter.x.toFixed(2)}
+            y2={zeroMarkerOuter.y.toFixed(2)}
+            stroke="var(--text-primary)"
+            strokeWidth="1.8"
+            strokeLinecap="butt"
           />
 
-          {/* Arc Zone Labels */}
+          {/* Precision Indicator Needle Bar */}
+          <line
+            x1={needleInner.x.toFixed(2)}
+            y1={needleInner.y.toFixed(2)}
+            x2={needleOuter.x.toFixed(2)}
+            y2={needleOuter.y.toFixed(2)}
+            stroke={isRegen ? 'var(--regen-teal)' : 'var(--mode-accent)'}
+            strokeWidth="3"
+            strokeLinecap="butt"
+          />
+
+          {/* Scale Typography Labels */}
           <text
             x={regenLabelPos.x}
             y={regenLabelPos.y}
-            fill="var(--regen-green)"
+            fill="var(--regen-teal)"
+            fontFamily="var(--font-mono)"
             fontSize="10"
-            fontWeight="800"
-            letterSpacing="0.08em"
+            fontWeight="600"
+            letterSpacing="0.09em"
             textAnchor="middle"
           >
             CHG
           </text>
           <text
+            x={zeroLabelPos.x}
+            y={zeroLabelPos.y}
+            fill="var(--text-secondary)"
+            fontFamily="var(--font-mono)"
+            fontSize="10"
+            fontWeight="600"
+            textAnchor="middle"
+          >
+            0
+          </text>
+          <text
             x={pwrLabelPos.x}
             y={pwrLabelPos.y}
             fill="var(--text-muted)"
+            fontFamily="var(--font-mono)"
             fontSize="10"
-            fontWeight="800"
-            letterSpacing="0.08em"
+            fontWeight="600"
+            letterSpacing="0.09em"
             textAnchor="middle"
           >
             PWR
           </text>
         </svg>
 
-        {/* Center Crisp Tabular Speedometer */}
+        {/* Center Oversized Tabular Speedometer */}
         <div className="speed-readout-center">
           <h1 className="speed-digits tabular-nums" data-testid="speedometer-value">
             {vcu.display_speed_kmh}
@@ -242,12 +266,12 @@ export const AutomotiveCluster: React.FC<AutomotiveClusterProps> = ({
           <span className="speed-unit">km/h</span>
 
           <div
-            className={`power-readout-badge tabular-nums ${
-              isRegen ? 'power-readout-badge--regen' : ''
+            className={`power-readout-strip tabular-nums ${
+              isRegen ? 'power-readout-strip--regen' : ''
             }`}
             data-testid="power-readout"
           >
-            <span>{isRegen ? 'REGEN' : 'DRIVE'}</span>
+            <span className="power-readout-mode">{isRegen ? 'REGEN' : 'DRIVE'}</span>
             <span>{formattedPowerKw}</span>
           </div>
         </div>
@@ -256,8 +280,8 @@ export const AutomotiveCluster: React.FC<AutomotiveClusterProps> = ({
       {/* Motion Lock Notice (Nghị định 168/2024) */}
       {isMotionLocked && (
         <div className="motion-lock-banner" data-testid="motion-lock-banner" role="status">
-          <span>🔒</span>
-          <span>MOTION LOCK ACTIVE (&gt; 5 km/h) • Settings disabled per Nghị định 168/2024</span>
+          <LockIcon size={13} />
+          <span>MOTION LOCK ACTIVE (&gt; 5 km/h) &bull; Settings disabled per Nghị định 168/2024</span>
         </div>
       )}
 
@@ -277,7 +301,7 @@ export const AutomotiveCluster: React.FC<AutomotiveClusterProps> = ({
         </div>
         <div className="odo-item">
           <span className="odo-label">MOTOR</span>
-          <span className="odo-value tabular-nums">{vcu.motor_temp_c.toFixed(1)} °C</span>
+          <span className="odo-value tabular-nums">{vcu.motor_temp_c.toFixed(1)} &deg;C</span>
         </div>
       </div>
     </section>

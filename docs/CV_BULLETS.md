@@ -1,4 +1,4 @@
-# VoltOS — Ready-to-Use CV Highlights (AVES MT 2027 — R&D Track)
+# VoltOS — Ready-to-Use CV Highlights (TDM EV 2027 — R&D Track)
 
 > All metrics below are directly backed by reproducible code, ONNX benchmark JSON, and automated test logs in this repository.
 

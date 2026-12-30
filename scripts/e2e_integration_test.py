@@ -183,7 +183,7 @@ def main() -> int:
         # TC-E2E-03: Vehicle-ID Auth -> TBT Navigation -> Cockpit WS + Cross-vehicle 403 + Illegal speed 403
         login1 = requests.post(
             f"{CORE_URL}/api/v1/auth/login",
-            json={"vehicle_id": "AVES-VN-2027-0001", "pin": "202701"},
+            json={"vehicle_id": "TDM-VN-2027-0001", "pin": "202701"},
             timeout=2.0,
         )
         assert login1.status_code == 200, f"Login 0001 failed: {login1.status_code} {login1.text}"
@@ -192,7 +192,7 @@ def main() -> int:
 
         login2 = requests.post(
             f"{CORE_URL}/api/v1/auth/login",
-            json={"vehicle_id": "AVES-VN-2027-0002", "pin": "202702"},
+            json={"vehicle_id": "TDM-VN-2027-0002", "pin": "202702"},
             timeout=2.0,
         )
         assert login2.status_code == 200, f"Login 0002 failed: {login2.status_code} {login2.text}"
@@ -203,7 +203,7 @@ def main() -> int:
         cross = requests.post(
             f"{CORE_URL}/api/v1/vehicle/command",
             headers=hdr2,
-            json={"vehicle_id": "AVES-VN-2027-0001", "command": "UNLOCK"},
+            json={"vehicle_id": "TDM-VN-2027-0001", "command": "UNLOCK"},
             timeout=2.0,
         )
         assert cross.status_code == 403, f"Expected 403 cross-vehicle, got {cross.status_code} {cross.text}"
@@ -212,7 +212,7 @@ def main() -> int:
         tamper = requests.post(
             f"{CORE_URL}/api/v1/vehicle/command",
             headers=hdr1,
-            json={"vehicle_id": "AVES-VN-2027-0001", "command": "OVERRIDE_SPEED_LIMIT", "value": 80},
+            json={"vehicle_id": "TDM-VN-2027-0001", "command": "OVERRIDE_SPEED_LIMIT", "value": 80},
             timeout=2.0,
         )
         assert tamper.status_code == 403, f"Expected 403 legal violation, got {tamper.status_code} {tamper.text}"
@@ -222,7 +222,7 @@ def main() -> int:
             f"{CORE_URL}/api/v1/navigation/tbt",
             headers=hdr1,
             json={
-                "vehicle_id": "AVES-VN-2027-0001",
+                "vehicle_id": "TDM-VN-2027-0001",
                 "active": True,
                 "destination": "Hồ Hoàn Kiếm, Hà Nội",
                 "maneuver": "TURN_RIGHT",
@@ -231,7 +231,7 @@ def main() -> int:
                 "eta_min": 12,
                 "remaining_km": 4.2,
                 "in_lez_zone": True,
-                "nearest_station": "AVES Swap Station - Tràng Tiền (0.4 km)",
+                "nearest_station": "TDM Swap Station - Tràng Tiền (0.4 km)",
                 "provider": "GOOGLE_MAPS",
             },
             timeout=2.0,
@@ -326,13 +326,13 @@ def main() -> int:
         w_get = requests.get(f"{CORE_URL}/api/v1/warranty", headers=hdr1, timeout=2.0)
         assert w_get.status_code == 200, f"GET /warranty failed: {w_get.status_code} {w_get.text}"
         w_data = w_get.json()
-        assert w_data["vin"] == "RLVAV2027HN000001", f"Unexpected VIN: {w_data}"
+        assert w_data["vin"] == "RLVTD2027HN000001", f"Unexpected VIN: {w_data}"
 
         w_claim = requests.post(
             f"{CORE_URL}/api/v1/warranty/claim",
             headers=hdr1,
             json={
-                "vehicle_id": "AVES-VN-2027-0001",
+                "vehicle_id": "TDM-VN-2027-0001",
                 "category": "BATTERY",
                 "description": "E2E test battery diagnostic check",
             },

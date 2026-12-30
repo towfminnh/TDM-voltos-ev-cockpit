@@ -1,6 +1,6 @@
 # VoltOS Second Brain — Master Index
 
-> **Project:** VoltOS — Embedded Linux Smart Cockpit OS, Edge AI & Connected Companion Ecosystem for Electric Two-Wheelers (Vietnam Market / AVES R&D MVP)  
+> **Project:** VoltOS — Embedded Linux Smart Cockpit OS, Edge AI & Connected Companion Ecosystem for Electric Two-Wheelers (Vietnam Market / TDM R&D MVP)  
 > **Repository Root:** `/home/antigravity/voltos-ev-cockpit`  
 > **Created:** 2026-12-30  
 > **Status:** Active Development
@@ -27,5 +27,5 @@
 
 1. **Contract-First Engineering:** Every subagent MUST conform strictly to the CAN IDs, HTTP endpoints, WebSocket message types, and Vehicle-ID Auth payloads defined in [`04_FLOWS_AND_PROTOCOLS.md`](./04_FLOWS_AND_PROTOCOLS.md).
 2. **Safety & Compliance by Design:** Speed display bias (`QCVN 14:2024`), vehicle class speed/power lock (`Luật TTATGTĐB 2024`), BMS thermal/voltage critical alerts (`QCVN 31:2026/BXD`), motion lock (`> 5 km/h`), and offline Edge AI (`Luật BVDLCN 2025`) are **non-negotiable** invariants verified by automated tests.
-3. **Vehicle-ID Authentication:** Companion App users MUST authenticate with a **Vehicle ID (e.g., `AVES-VN-2027-0001`) + Pairing PIN** bound to that specific vehicle. Unauthenticated or mismatched-vehicle commands MUST be rejected (`401`/`403`).
+3. **Vehicle-ID Authentication:** Companion App users MUST authenticate with a **Vehicle ID (e.g., `TDM-VN-2027-0001`) + Pairing PIN** bound to that specific vehicle. Unauthenticated or mismatched-vehicle commands MUST be rejected (`401`/`403`).
 4. **Zero Unverified Claims:** No module is marked `DONE` until its automated test suite AND end-to-end integration checks pass and are logged in [`08_TEST_EXECUTION_LOG.md`](./08_TEST_EXECUTION_LOG.md).

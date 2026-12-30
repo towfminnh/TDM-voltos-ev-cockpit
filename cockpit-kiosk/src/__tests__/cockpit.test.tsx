@@ -23,7 +23,7 @@ describe('VoltOS Smart Cockpit Web Kiosk (TC-KIOSK-01..07)', () => {
 
     render(<App initialSnapshot={snapshot} disableNetwork />);
 
-    expect(screen.getByTestId('vehicle-id-badge')).toHaveTextContent('AVES-VN-2027-0001');
+    expect(screen.getByTestId('vehicle-id-badge')).toHaveTextContent('TDM-VN-2027-0001');
     expect(screen.getByTestId('app-paired-badge')).toHaveTextContent('App Paired');
     expect(screen.getByTestId('speedometer-value')).toHaveTextContent('36');
     expect(screen.getByTestId('power-readout')).toHaveTextContent('DRIVE');
@@ -152,7 +152,7 @@ describe('VoltOS Smart Cockpit Web Kiosk (TC-KIOSK-01..07)', () => {
     expect(screen.getByTestId('critical-fault-codes')).toHaveTextContent('THEFT_ALARM');
   });
 
-  it('TC-KIOSK-06: displays Turn-by-Turn navigation card with maneuver SVG, distance, street name, Hanoi LEZ Green Zone badge, and nearest AVES station', () => {
+  it('TC-KIOSK-06: displays Turn-by-Turn navigation card with maneuver SVG, distance, street name, Hanoi LEZ Green Zone badge, and nearest TDM station', () => {
     const base = createDefaultTelemetrySnapshot();
     const navSnapshot = createDefaultTelemetrySnapshot({
       navigation: {
@@ -165,7 +165,7 @@ describe('VoltOS Smart Cockpit Web Kiosk (TC-KIOSK-01..07)', () => {
         eta_min: 12,
         remaining_km: 4.2,
         in_lez_zone: true,
-        nearest_station: 'AVES Swap Station - Tràng Tiền (0.4 km)',
+        nearest_station: 'TDM Swap Station - Tràng Tiền (0.4 km)',
       },
     });
 
@@ -177,7 +177,7 @@ describe('VoltOS Smart Cockpit Web Kiosk (TC-KIOSK-01..07)', () => {
     expect(screen.getByTestId('nav-destination')).toHaveTextContent('Hồ Hoàn Kiếm, Hà Nội');
     expect(screen.getByTestId('hanoi-lez-badge')).toHaveTextContent('Hanoi LEZ Green Zone');
     expect(screen.getByTestId('nearest-station-card')).toHaveTextContent(
-      'AVES Swap Station - Tràng Tiền (0.4 km)',
+      'TDM Swap Station - Tràng Tiền (0.4 km)',
     );
 
     // Standby view when navigation inactive

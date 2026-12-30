@@ -1,6 +1,6 @@
 /**
- * Tab 2 — Navigation (Google Maps -> Smart Cockpit)
- * Wraps MapProviderAdapter (Google Directions API + Hanoi LEZ / AVES Swap Station fallback),
+ * Tab 2 — Navigation (Google Maps -> TDM Smart Cockpit)
+ * Wraps MapProviderAdapter (Google Directions API + Hanoi LEZ / TDM Swap Station fallback),
  * streams live Turn-by-Turn packets to POST /api/v1/navigation/tbt with step controls.
  */
 
@@ -14,6 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { StatusTag } from '../components/TdmChrome';
 import { ApiError, VoltOsApiClient } from '../services/apiClient';
 import {
   DEFAULT_HANOI_ORIGIN,
@@ -21,7 +22,7 @@ import {
   type HanoiDestinationPreset,
   type MapProviderAdapter,
 } from '../services/mapAdapter';
-import { VOLTOS_COLORS, VOLTOS_RADIUS, VOLTOS_SPACING } from '../theme/theme';
+import { TABULAR_NUMS, TDM_COLORS, TDM_RADIUS, TDM_SPACING } from '../theme/theme';
 import type { AuthSession, TurnManeuver } from '../types/voltos';
 
 export interface NavigationScreenProps {
@@ -39,7 +40,7 @@ const MANEUVER_ARROWS: Record<TurnManeuver, string> = {
   SLIGHT_RIGHT: '↗',
   UTURN: '↺',
   ROUNDABOUT: '⟳',
-  ARRIVE: '★',
+  ARRIVE: '◎',
 };
 
 export const NavigationScreen: React.FC<NavigationScreenProps> = ({
@@ -73,8 +74,8 @@ export const NavigationScreen: React.FC<NavigationScreenProps> = ({
     await apiClient.pushNavigationTbt(payload);
     setStatusMessage(
       active
-        ? `Streamed Step ${idx + 1}/${targetRoute.steps.length} (${payload.maneuver} • ${payload.street_name}) to Cockpit.`
-        : 'Navigation stopped and cleared on Smart Cockpit.'
+        ? `STEP ${idx + 1}/${targetRoute.steps.length} · ${payload.maneuver} · ${payload.street_name}`
+        : 'Navigation cleared on TDM Cockpit.'
     );
   };
 
@@ -157,82 +158,76 @@ export const NavigationScreen: React.FC<NavigationScreenProps> = ({
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {/* Header & Map Provider Indicator */}
-      <View style={styles.headerRow}>
+      {/* Header Band */}
+      <View style={styles.headerBand}>
         <View>
-          <Text style={styles.title}>Cockpit Navigation</Text>
-          <Text style={styles.subtitle}>Google Maps & Hanoi LEZ Turn-by-Turn Streamer</Text>
+          <Text style={styles.eyebrow}>NAVIGATE</Text>
+          <Text style={styles.title}>Cockpit Route</Text>
         </View>
-        <View
-          style={[
-            styles.providerBadge,
-            providerMode === 'GOOGLE_MAPS' ? styles.providerGoogle : styles.providerFallback,
-          ]}
-        >
-          <Text style={styles.providerBadgeText}>
-            {providerMode === 'GOOGLE_MAPS' ? 'GOOGLE MAPS' : 'VN FALLBACK'}
-          </Text>
-        </View>
-      </View>
-
-      {/* Custom Search Input */}
-      <View style={styles.searchRow}>
-        <TextInput
-          style={styles.searchInput}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          placeholder="Search Hanoi destination (e.g. Hồ Hoàn Kiếm)..."
-          placeholderTextColor={VOLTOS_COLORS.textMuted}
+        <StatusTag
+          label={providerMode === 'GOOGLE_MAPS' ? 'GOOGLE MAPS' : 'VN FALLBACK'}
+          tone={providerMode === 'GOOGLE_MAPS' ? 'blue' : 'teal'}
+          withDot
         />
-        <TouchableOpacity
-          style={styles.searchBtn}
-          onPress={() => {
-            if (searchQuery.trim()) {
-              void handlePlanRoute(searchQuery.trim());
-            }
-          }}
-          disabled={busy}
-        >
-          <Text style={styles.searchBtnText}>ROUTE</Text>
-        </TouchableOpacity>
       </View>
 
-      {/* Quick Hanoi Presets */}
-      <Text style={styles.sectionLabel}>HANOI QUICK DESTINATIONS</Text>
-      <View style={styles.presetList}>
-        {presets.map((preset) => {
-          const active = selectedPresetId === preset.id;
-          return (
-            <TouchableOpacity
-              key={preset.id}
-              style={[styles.presetChip, active && styles.presetChipActive]}
-              onPress={() => void handlePlanRoute(preset)}
-              disabled={busy}
-            >
-              <Text style={[styles.presetChipText, active && styles.presetChipTextActive]}>
-                {preset.name}
-              </Text>
-              {preset.inLezZone ? <Text style={styles.lezMiniTag}>LEZ</Text> : null}
-            </TouchableOpacity>
-          );
-        })}
+      {/* Search & Route Input Band */}
+      <View style={styles.band}>
+        <View style={styles.searchRow}>
+          <TextInput
+            style={styles.searchInput}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Destination in Hanoi (e.g. Hồ Hoàn Kiếm)"
+            placeholderTextColor={TDM_COLORS.textMuted}
+          />
+          <TouchableOpacity
+            style={styles.searchBtn}
+            onPress={() => {
+              if (searchQuery.trim()) {
+                void handlePlanRoute(searchQuery.trim());
+              }
+            }}
+            disabled={busy}
+            activeOpacity={0.82}
+          >
+            <Text style={styles.searchBtnText}>ROUTE</Text>
+          </TouchableOpacity>
+        </View>
+
+        <Text style={styles.sectionLabel}>HANOI QUICK DESTINATIONS</Text>
+        <View style={styles.presetList}>
+          {presets.map((preset) => {
+            const active = selectedPresetId === preset.id;
+            return (
+              <TouchableOpacity
+                key={preset.id}
+                style={[styles.presetTag, active && styles.presetTagActive]}
+                onPress={() => void handlePlanRoute(preset)}
+                disabled={busy}
+                activeOpacity={0.8}
+              >
+                <Text style={[styles.presetTagText, active && styles.presetTagTextActive]}>
+                  {preset.name}
+                </Text>
+                {preset.inLezZone ? <Text style={styles.lezMiniTag}>LEZ</Text> : null}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
       </View>
 
-      {/* Active Route & Turn-by-Turn Cockpit Card */}
-      <View style={styles.routeCard}>
-        <View style={styles.routeCardHeader}>
-          <Text style={styles.sectionLabel}>TURN-BY-TURN COCKPIT STREAM</Text>
+      {/* Turn-by-Turn Cockpit Stream Band */}
+      <View style={styles.streamBand}>
+        <View style={styles.streamHeader}>
+          <Text style={styles.sectionLabelFlush}>TURN-BY-TURN STREAM</Text>
           {route ? (
-            <View
-              style={[
-                styles.lezBadge,
-                route.inLezZone ? styles.lezBadgeActive : styles.lezBadgeOutside,
-              ]}
-            >
-              <Text style={styles.lezBadgeText}>
-                {route.inLezZone ? 'HANOI LEZ GREEN ZONE' : 'OUTSIDE LEZ'}
-              </Text>
-            </View>
+            <StatusTag
+              label={route.inLezZone ? 'HANOI LEZ' : 'OUTSIDE LEZ'}
+              tone={route.inLezZone ? 'teal' : 'neutral'}
+            />
+          ) : isStreaming ? (
+            <StatusTag label="ACTIVE" tone="vermilion" withDot />
           ) : null}
         </View>
 
@@ -251,23 +246,34 @@ export const NavigationScreen: React.FC<NavigationScreenProps> = ({
               </View>
             </View>
 
-            <View style={styles.routeMetaRow}>
-              <Text style={styles.routeMetaText}>
-                ETA: {route.totalEtaMin} min ({route.totalDistanceKm} km)
-              </Text>
-              <Text style={styles.routeMetaText}>
-                Step {stepIndex + 1}/{route.steps.length}
-              </Text>
+            <View style={styles.metaLedger}>
+              <View style={styles.metaCell}>
+                <Text style={styles.metaKey}>ETA</Text>
+                <Text style={styles.metaVal}>{route.totalEtaMin} min</Text>
+              </View>
+              <View style={[styles.metaCell, styles.metaCellBorder]}>
+                <Text style={styles.metaKey}>DISTANCE</Text>
+                <Text style={styles.metaVal}>{route.totalDistanceKm} km</Text>
+              </View>
+              <View style={[styles.metaCell, styles.metaCellBorder]}>
+                <Text style={styles.metaKey}>STEP</Text>
+                <Text style={styles.metaVal}>
+                  {stepIndex + 1}/{route.steps.length}
+                </Text>
+              </View>
             </View>
 
-            <Text style={styles.nearestStationText}>
-              Nearest Battery Swap: {route.nearestStation}
-            </Text>
+            <View style={styles.swapHintRow}>
+              <Text style={styles.swapHintKey}>NEAREST SWAP</Text>
+              <Text style={styles.swapHintVal} numberOfLines={1}>
+                {route.nearestStation}
+              </Text>
+            </View>
           </>
         ) : (
           <Text style={styles.emptyRouteText}>
-            Select a Hanoi destination above or tap Start Navigation to compute a route and stream
-            live Turn-by-Turn telemetry to the VoltOS Digital Cluster.
+            Select a Hanoi destination above or tap Start to compute a route and stream live
+            Turn-by-Turn telemetry to the TDM Instrument Cluster.
           </Text>
         )}
 
@@ -277,9 +283,10 @@ export const NavigationScreen: React.FC<NavigationScreenProps> = ({
               style={[styles.primaryBtn, busy && styles.disabledBtn]}
               onPress={() => void handleStartStreaming()}
               disabled={busy}
+              activeOpacity={0.82}
             >
               {busy ? (
-                <ActivityIndicator color={VOLTOS_COLORS.bg} />
+                <ActivityIndicator color={TDM_COLORS.textPrimary} />
               ) : (
                 <Text style={styles.primaryBtnText}>START & STREAM TO COCKPIT</Text>
               )}
@@ -290,6 +297,7 @@ export const NavigationScreen: React.FC<NavigationScreenProps> = ({
                 style={[styles.nextStepBtn, busy && styles.disabledBtn]}
                 onPress={() => void handleNextStep()}
                 disabled={busy || !route || stepIndex >= route.steps.length - 1}
+                activeOpacity={0.82}
               >
                 <Text style={styles.primaryBtnText}>
                   {route && stepIndex >= route.steps.length - 1 ? 'ARRIVED' : 'NEXT MANEUVER'}
@@ -299,6 +307,7 @@ export const NavigationScreen: React.FC<NavigationScreenProps> = ({
                 style={[styles.stopBtn, busy && styles.disabledBtn]}
                 onPress={() => void handleStopNavigation()}
                 disabled={busy}
+                activeOpacity={0.82}
               >
                 <Text style={styles.stopBtnText}>STOP</Text>
               </TouchableOpacity>
@@ -310,19 +319,27 @@ export const NavigationScreen: React.FC<NavigationScreenProps> = ({
         {errorMsg ? <Text style={styles.errorMsg}>{errorMsg}</Text> : null}
       </View>
 
-      {/* Nearby AVES Battery Swap Stations */}
-      <View style={styles.stationsCard}>
-        <Text style={styles.sectionLabel}>AVES BATTERY SWAP STATIONS (HÀ NỘI)</Text>
-        {swapStations.map((station) => (
-          <View key={station.id} style={styles.stationRow}>
+      {/* Nearby TDM Swap Stations Ledger */}
+      <View style={styles.ledgerSection}>
+        <Text style={styles.ledgerHeader}>TDM SWAP STATIONS · HÀ NỘI</Text>
+        {swapStations.map((station, index) => (
+          <View
+            key={station.id}
+            style={[
+              styles.stationRow,
+              index === swapStations.length - 1 && styles.stationRowLast,
+            ]}
+          >
             <View style={styles.stationInfo}>
-              <Text style={styles.stationName}>{station.name}</Text>
+              <View style={styles.stationTitleLine}>
+                <Text style={styles.stationName}>{station.name}</Text>
+                {station.inLezZone ? <Text style={styles.lezMiniTag}>LEZ</Text> : null}
+              </View>
               <Text style={styles.stationAddr}>
-                {station.address} • {station.distanceKm} km
+                {station.address} · {station.distanceKm} km
               </Text>
               <Text style={styles.stationSlots}>
-                {station.availableBatteries}/{station.totalSlots} charged packs ready
-                {station.inLezZone ? ' • LEZ Corridor' : ''}
+                {station.availableBatteries}/{station.totalSlots} PACKS READY
               </Text>
             </View>
             <TouchableOpacity
@@ -337,6 +354,7 @@ export const NavigationScreen: React.FC<NavigationScreenProps> = ({
                   category: 'SWAP_STATION',
                 })
               }
+              activeOpacity={0.8}
             >
               <Text style={styles.routeHereText}>GO</Text>
             </TouchableOpacity>
@@ -350,309 +368,348 @@ export const NavigationScreen: React.FC<NavigationScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: VOLTOS_COLORS.bg,
+    backgroundColor: TDM_COLORS.bg,
   },
   content: {
-    padding: VOLTOS_SPACING.md,
-    paddingBottom: 36,
+    paddingBottom: 32,
   },
-  headerRow: {
+  headerBand: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: VOLTOS_SPACING.md,
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: 14,
+    backgroundColor: TDM_COLORS.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
+  },
+  eyebrow: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.vermilion,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1.3,
   },
   title: {
-    color: VOLTOS_COLORS.textPrimary,
+    color: TDM_COLORS.textPrimary,
     fontSize: 22,
-    fontWeight: '800',
+    fontWeight: '600',
+    letterSpacing: -0.4,
+    marginTop: 1,
   },
-  subtitle: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 12,
-    marginTop: 2,
-  },
-  providerBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: VOLTOS_RADIUS.pill,
-    borderWidth: 1,
-  },
-  providerGoogle: {
-    backgroundColor: VOLTOS_COLORS.evCyanDark,
-    borderColor: VOLTOS_COLORS.evCyan,
-  },
-  providerFallback: {
-    backgroundColor: VOLTOS_COLORS.voltGreenDark,
-    borderColor: VOLTOS_COLORS.voltGreenBorder,
-  },
-  providerBadgeText: {
-    color: VOLTOS_COLORS.textPrimary,
-    fontSize: 10,
-    fontWeight: '800',
+  band: {
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: TDM_SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
   },
   searchRow: {
     flexDirection: 'row',
     gap: 8,
-    marginBottom: VOLTOS_SPACING.md,
+    marginBottom: 14,
   },
   searchInput: {
     flex: 1,
-    backgroundColor: VOLTOS_COLORS.surface,
-    borderColor: VOLTOS_COLORS.border,
+    backgroundColor: TDM_COLORS.surface,
+    borderColor: TDM_COLORS.borderStrong,
     borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.sm,
-    color: VOLTOS_COLORS.textPrimary,
+    borderRadius: TDM_RADIUS.sm,
+    color: TDM_COLORS.textPrimary,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 14,
+    fontSize: 13,
   },
   searchBtn: {
-    backgroundColor: VOLTOS_COLORS.evCyan,
-    borderRadius: VOLTOS_RADIUS.sm,
+    backgroundColor: TDM_COLORS.vermilion,
+    borderRadius: TDM_RADIUS.sm,
     paddingHorizontal: 16,
     justifyContent: 'center',
   },
   searchBtnText: {
-    color: VOLTOS_COLORS.bg,
-    fontSize: 12,
+    color: TDM_COLORS.textPrimary,
+    fontSize: 11,
     fontWeight: '800',
+    letterSpacing: 1.1,
   },
   sectionLabel: {
-    color: VOLTOS_COLORS.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1,
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 1.1,
     marginBottom: 8,
+  },
+  sectionLabelFlush: {
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 1.1,
   },
   presetList: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: VOLTOS_SPACING.md,
+    gap: 6,
   },
-  presetChip: {
+  presetTag: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: VOLTOS_COLORS.surface,
-    borderColor: VOLTOS_COLORS.border,
+    backgroundColor: TDM_COLORS.surface,
+    borderColor: TDM_COLORS.border,
     borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    borderRadius: TDM_RADIUS.xs,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
   },
-  presetChipActive: {
-    backgroundColor: VOLTOS_COLORS.voltGreenDark,
-    borderColor: VOLTOS_COLORS.voltGreen,
+  presetTagActive: {
+    backgroundColor: TDM_COLORS.surfaceElevated,
+    borderColor: TDM_COLORS.vermilion,
   },
-  presetChipText: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 12,
+  presetTagText: {
+    color: TDM_COLORS.textSecondary,
+    fontSize: 11,
     fontWeight: '600',
   },
-  presetChipTextActive: {
-    color: VOLTOS_COLORS.voltGreen,
+  presetTagTextActive: {
+    color: TDM_COLORS.textPrimary,
   },
   lezMiniTag: {
-    color: VOLTOS_COLORS.voltGreen,
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.sageTeal,
     fontSize: 9,
-    fontWeight: '900',
+    fontWeight: '800',
+    letterSpacing: 0.7,
   },
-  routeCard: {
-    backgroundColor: VOLTOS_COLORS.surface,
-    borderColor: VOLTOS_COLORS.border,
-    borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.lg,
-    padding: VOLTOS_SPACING.md,
-    marginBottom: VOLTOS_SPACING.md,
+  streamBand: {
+    backgroundColor: TDM_COLORS.surface,
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: TDM_SPACING.md,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
   },
-  routeCardHeader: {
+  streamHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10,
-  },
-  lezBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: VOLTOS_RADIUS.pill,
-    borderWidth: 1,
-  },
-  lezBadgeActive: {
-    backgroundColor: VOLTOS_COLORS.voltGreenDark,
-    borderColor: VOLTOS_COLORS.voltGreen,
-  },
-  lezBadgeOutside: {
-    backgroundColor: VOLTOS_COLORS.surfaceElevated,
-    borderColor: VOLTOS_COLORS.border,
-  },
-  lezBadgeText: {
-    color: VOLTOS_COLORS.textPrimary,
-    fontSize: 10,
-    fontWeight: '800',
+    marginBottom: 14,
   },
   maneuverRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    marginBottom: 12,
+    marginBottom: 14,
   },
   maneuverIconBox: {
     width: 58,
     height: 58,
-    borderRadius: VOLTOS_RADIUS.md,
-    backgroundColor: VOLTOS_COLORS.voltGreenDark,
+    borderRadius: TDM_RADIUS.sm,
+    backgroundColor: TDM_COLORS.surfaceElevated,
     borderWidth: 1,
-    borderColor: VOLTOS_COLORS.voltGreen,
+    borderColor: TDM_COLORS.borderStrong,
+    borderLeftWidth: 3,
+    borderLeftColor: TDM_COLORS.vermilion,
     alignItems: 'center',
     justifyContent: 'center',
   },
   maneuverArrow: {
-    color: VOLTOS_COLORS.voltGreen,
-    fontSize: 30,
-    fontWeight: '900',
+    color: TDM_COLORS.textPrimary,
+    fontSize: 28,
+    fontWeight: '700',
   },
   maneuverBody: {
     flex: 1,
   },
   maneuverDist: {
-    color: VOLTOS_COLORS.voltGreen,
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.vermilion,
     fontSize: 18,
-    fontWeight: '900',
-  },
-  maneuverStreet: {
-    color: VOLTOS_COLORS.textPrimary,
-    fontSize: 16,
     fontWeight: '700',
   },
+  maneuverStreet: {
+    color: TDM_COLORS.textPrimary,
+    fontSize: 15,
+    fontWeight: '600',
+    marginTop: 1,
+  },
   maneuverInstruction: {
-    color: VOLTOS_COLORS.textSecondary,
+    color: TDM_COLORS.textSecondary,
     fontSize: 12,
     marginTop: 2,
   },
-  routeMetaRow: {
+  metaLedger: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: TDM_COLORS.border,
+    paddingVertical: 10,
+  },
+  metaCell: {
+    flex: 1,
+  },
+  metaCellBorder: {
+    borderLeftWidth: 1,
+    borderLeftColor: TDM_COLORS.border,
+    paddingLeft: 12,
+  },
+  metaKey: {
+    color: TDM_COLORS.textMuted,
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  metaVal: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  swapHintRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 8,
-    borderTopWidth: 1,
-    borderTopColor: VOLTOS_COLORS.border,
+    alignItems: 'center',
+    paddingVertical: 10,
+    gap: 12,
   },
-  routeMetaText: {
-    color: VOLTOS_COLORS.textPrimary,
-    fontSize: 12,
+  swapHintKey: {
+    color: TDM_COLORS.textMuted,
+    fontSize: 9,
     fontWeight: '700',
+    letterSpacing: 0.9,
   },
-  nearestStationText: {
-    color: VOLTOS_COLORS.evCyan,
-    fontSize: 12,
+  swapHintVal: {
+    color: TDM_COLORS.sageTeal,
+    fontSize: 11,
     fontWeight: '600',
-    marginBottom: 12,
+    flex: 1,
+    textAlign: 'right',
   },
   emptyRouteText: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 13,
-    lineHeight: 19,
+    color: TDM_COLORS.textSecondary,
+    fontSize: 12,
+    lineHeight: 18,
     marginBottom: 14,
   },
   controlRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 8,
+    marginTop: 6,
   },
   primaryBtn: {
     flex: 1,
-    backgroundColor: VOLTOS_COLORS.voltGreen,
-    borderRadius: VOLTOS_RADIUS.md,
+    backgroundColor: TDM_COLORS.vermilion,
+    borderRadius: TDM_RADIUS.sm,
     paddingVertical: 13,
     alignItems: 'center',
   },
   nextStepBtn: {
     flex: 2,
-    backgroundColor: VOLTOS_COLORS.voltGreen,
-    borderRadius: VOLTOS_RADIUS.md,
+    backgroundColor: TDM_COLORS.vermilion,
+    borderRadius: TDM_RADIUS.sm,
     paddingVertical: 13,
     alignItems: 'center',
   },
   stopBtn: {
     flex: 1,
-    backgroundColor: VOLTOS_COLORS.dangerDark,
-    borderColor: VOLTOS_COLORS.danger,
+    backgroundColor: TDM_COLORS.isoRedDark,
+    borderColor: TDM_COLORS.isoRed,
     borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.md,
+    borderRadius: TDM_RADIUS.sm,
     paddingVertical: 13,
     alignItems: 'center',
   },
   primaryBtnText: {
-    color: VOLTOS_COLORS.bg,
-    fontSize: 13,
+    color: TDM_COLORS.textPrimary,
+    fontSize: 11,
     fontWeight: '800',
+    letterSpacing: 1.1,
   },
   stopBtnText: {
-    color: '#FCA5A5',
-    fontSize: 13,
+    color: TDM_COLORS.isoRedText,
+    fontSize: 11,
     fontWeight: '800',
+    letterSpacing: 1.1,
   },
   disabledBtn: {
-    opacity: 0.6,
+    opacity: 0.5,
   },
   statusMsg: {
-    color: VOLTOS_COLORS.voltGreen,
-    fontSize: 12,
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.sageTeal,
+    fontSize: 11,
     marginTop: 10,
     fontWeight: '600',
   },
   errorMsg: {
-    color: '#FCA5A5',
-    fontSize: 12,
+    color: TDM_COLORS.isoRedText,
+    fontSize: 11,
     marginTop: 10,
     fontWeight: '600',
   },
-  stationsCard: {
-    backgroundColor: VOLTOS_COLORS.surface,
-    borderColor: VOLTOS_COLORS.border,
-    borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.lg,
-    padding: VOLTOS_SPACING.md,
+  ledgerSection: {
+    paddingTop: TDM_SPACING.md,
+  },
+  ledgerHeader: {
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 1.1,
+    paddingHorizontal: TDM_SPACING.md,
+    marginBottom: 8,
   },
   stationRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 10,
+    backgroundColor: TDM_COLORS.surface,
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: 12,
     borderTopWidth: 1,
-    borderTopColor: VOLTOS_COLORS.border,
+    borderTopColor: TDM_COLORS.border,
+  },
+  stationRowLast: {
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
   },
   stationInfo: {
     flex: 1,
-    paddingRight: 10,
+    paddingRight: 12,
+  },
+  stationTitleLine: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   stationName: {
-    color: VOLTOS_COLORS.textPrimary,
-    fontSize: 14,
-    fontWeight: '700',
+    color: TDM_COLORS.textPrimary,
+    fontSize: 13,
+    fontWeight: '600',
   },
   stationAddr: {
-    color: VOLTOS_COLORS.textSecondary,
+    color: TDM_COLORS.textSecondary,
     fontSize: 11,
     marginTop: 2,
   },
   stationSlots: {
-    color: VOLTOS_COLORS.voltGreen,
-    fontSize: 11,
-    fontWeight: '600',
-    marginTop: 3,
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.sageTeal,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.5,
+    marginTop: 4,
   },
   routeHereBtn: {
-    backgroundColor: VOLTOS_COLORS.surfaceElevated,
-    borderColor: VOLTOS_COLORS.evCyan,
+    backgroundColor: TDM_COLORS.surfaceElevated,
+    borderColor: TDM_COLORS.borderStrong,
     borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.sm,
+    borderRadius: TDM_RADIUS.xs,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
   routeHereText: {
-    color: VOLTOS_COLORS.evCyan,
-    fontSize: 12,
-    fontWeight: '800',
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textPrimary,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1,
   },
 });

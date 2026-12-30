@@ -4,6 +4,7 @@ import type {
   ThemeMode,
   ThemePreference,
 } from '../types/telemetry';
+import { LockIcon } from './Icons';
 
 export interface SettingsDrawerProps {
   open: boolean;
@@ -51,7 +52,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 
         {isMotionLocked && (
           <div className="motion-lock-banner" data-testid="drawer-motion-lock-notice" role="alert">
-            <span>🔒</span>
+            <LockIcon size={13} />
             <span>
               Settings locked while moving (&gt; 5 km/h) per Nghị định 168/2024/NĐ-CP. Stop vehicle to modify configuration.
             </span>
@@ -60,7 +61,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
 
         {/* Display Brightness & Theme Mode */}
         <div>
-          <div className="card-eyebrow" style={{ marginBottom: 8 }}>
+          <div className="micro-label" style={{ marginBottom: 8 }}>
             Display Mode (Ambient Sensor: {telemetry.vcu.ambient_lux_pct}% Lux)
           </div>
           <div className="segmented-control" role="radiogroup" aria-label="Display theme preference">
@@ -78,15 +79,20 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
               </button>
             ))}
           </div>
-          <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: 6 }}>
-            Active profile: <strong>{resolvedTheme === 'night' ? 'OLED Night (#070B12)' : 'High-Contrast Daylight (#F4F7FA)'}</strong>.
-            Auto switches to Night when Ambient Lux &lt; 35%.
+          <p style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginTop: 8, lineHeight: 1.45 }}>
+            Active profile:{' '}
+            <strong style={{ color: 'var(--text-primary)' }}>
+              {resolvedTheme === 'night'
+                ? 'Matte Graphite Night (#0E1013)'
+                : 'Matte Paper LCD Day (#ECEBE6)'}
+            </strong>
+            . Auto switches to Night when Ambient Lux &lt; 35%.
           </p>
         </div>
 
         {/* Vietnam Regulatory Compliance & Identity */}
         <div>
-          <div className="card-eyebrow" style={{ marginBottom: 8 }}>
+          <div className="micro-label" style={{ marginBottom: 8 }}>
             Vehicle Identity &amp; Compliance
           </div>
           <div className="settings-spec-list">
@@ -105,7 +111,7 @@ export const SettingsDrawer: React.FC<SettingsDrawerProps> = ({
             <div className="spec-row">
               <span className="spec-row-label">Legal Speed / Power Ceiling</span>
               <span className="spec-row-value">
-                {telemetry.compliance.legal_max_speed_kmh} km/h •{' '}
+                {telemetry.compliance.legal_max_speed_kmh} km/h &middot;{' '}
                 {telemetry.compliance.legal_max_power_w} W
               </span>
             </div>

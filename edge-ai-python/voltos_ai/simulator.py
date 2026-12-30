@@ -1,6 +1,6 @@
 """EV Physics Simulator, CAN Frame Generator, and Fault Injector HTTP Server.
 
-Simulates an AVES Nova S1 electric moped (60V nominal, 2.4 kWh pack, <= 4000W,
+Simulates an TDM Nova S1 electric moped (60V nominal, 2.4 kWh pack, <= 4000W,
 <= 50 km/h per Vietnam Luat TTATGTDB 2024) transmitting 11-bit CAN frames at
 20 Hz over Linux SocketCAN (vcan0) and/or SoftCAN UDP (:9555).
 

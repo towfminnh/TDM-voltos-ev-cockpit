@@ -77,9 +77,9 @@ describe('TC-APP-04: e-Warranty & ODO Maintenance Milestones', () => {
       .mockResolvedValueOnce(
         mockJsonResponse({
           token: 'token-warr-0001',
-          vehicle_id: 'AVES-VN-2027-0001',
-          vin: 'RLVAV2027HN000001',
-          model_name: 'AVES Nova S1',
+          vehicle_id: 'TDM-VN-2027-0001',
+          vin: 'RLVTD2027HN000001',
+          model_name: 'TDM Nova S1',
           vehicle_class: 'ELECTRIC_MOPED',
           owner_name: 'Nguyễn Minh Anh',
           expires_at: '2027-01-01T00:00:00Z',
@@ -87,10 +87,10 @@ describe('TC-APP-04: e-Warranty & ODO Maintenance Milestones', () => {
       )
       .mockResolvedValueOnce(
         mockJsonResponse({
-          vehicle_id: 'AVES-VN-2027-0001',
-          vin: 'RLVAV2027HN000001',
-          frame_no: 'AVES-FR-2027-0001',
-          motor_no: 'AVES-MT4K-0001',
+          vehicle_id: 'TDM-VN-2027-0001',
+          vin: 'RLVTD2027HN000001',
+          frame_no: 'TDM-FR-2027-0001',
+          motor_no: 'TDM-MT4K-0001',
           battery_serial: 'LFP60V-VN27-0001',
           vehicle_warranty_until: '2029-06-30',
           battery_warranty_until: '2030-06-30',
@@ -115,10 +115,10 @@ describe('TC-APP-04: e-Warranty & ODO Maintenance Milestones', () => {
       );
 
     const client = new VoltOsApiClient({ fetchImpl: fetchMock });
-    await client.login('AVES-VN-2027-0001', '202701');
+    await client.login('TDM-VN-2027-0001', '202701');
 
     const warranty = await client.getWarranty();
-    expect(warranty.vin).toBe('RLVAV2027HN000001');
+    expect(warranty.vin).toBe('RLVTD2027HN000001');
     expect(warranty.battery_serial).toBe('LFP60V-VN27-0001');
 
     const claimRes = await client.submitWarrantyClaim(

@@ -5,6 +5,14 @@ import type {
   ThemeMode,
   ThemePreference,
 } from '../types/telemetry';
+import {
+  LockIcon,
+  MoonIcon,
+  SettingsGearIcon,
+  SlidersIcon,
+  SunIcon,
+  TdmMark,
+} from './Icons';
 
 export interface TellTaleBarProps {
   telemetry: TelemetrySnapshot;
@@ -39,20 +47,20 @@ export const TellTaleBar: React.FC<TellTaleBarProps> = ({
 
   const themeLabel =
     themePreference === 'AUTO'
-      ? `AUTO (${resolvedTheme === 'night' ? 'NIGHT' : 'DAY'})`
+      ? `AUTO ${resolvedTheme === 'night' ? 'N' : 'D'}`
       : themePreference;
 
   return (
     <header className="telltale-bar" aria-label="Vehicle Tell-Tale and Status Bar">
-      {/* Left Vehicle Identity & Pairing */}
+      {/* Left: TDM Brand Lockup, Vehicle ID & Pairing Status */}
       <div className="telltale-meta-left">
+        <div className="brand-lockup" aria-label="TDM Digital Cockpit">
+          <TdmMark height={13} />
+          <span className="brand-wordmark">TDM</span>
+          <span className="brand-os-sub">&bull; VoltOS</span>
+        </div>
+
         <span className="status-chip tabular-nums" data-testid="vehicle-id-badge">
-          <span
-            className={`status-dot ${
-              connectionStatus === 'LIVE_WS' ? 'status-dot--live' : 'status-dot--sim'
-            }`}
-            aria-hidden="true"
-          />
           {telemetry.vehicle_id}
         </span>
 
@@ -63,12 +71,17 @@ export const TellTaleBar: React.FC<TellTaleBarProps> = ({
           {telemetry.paired_app_connected ? 'App Paired' : 'App Offline'}
         </span>
 
-        <span className="status-chip" data-testid="connection-status-badge">
+        <span
+          className={`status-chip ${
+            connectionStatus === 'LIVE_WS' ? 'status-chip--ws' : 'status-chip--sim'
+          }`}
+          data-testid="connection-status-badge"
+        >
           {connectionStatus === 'LIVE_WS' ? 'WS LIVE' : 'LOCAL SIM'}
         </span>
       </div>
 
-      {/* Center ISO 2575 Standardized Tell-Tales */}
+      {/* Center: ISO 2575 Standardized Tell-Tales */}
       <div className="telltale-icons-center" role="group" aria-label="ISO 2575 Tell-Tale Indicators">
         {/* Left Turn Signal (ISO Green) */}
         <div
@@ -91,8 +104,8 @@ export const TellTaleBar: React.FC<TellTaleBarProps> = ({
           title="High Beam (ISO 2575 Blue)"
           aria-label={`High beam ${indicators.high_beam ? 'active' : 'off'}`}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" aria-hidden="true">
-            <path d="M13 6c3.8 0 7 2.7 7 6s-3.2 6-7 6H10V6h3z" />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="square" aria-hidden="true">
+            <path d="M13 6c3.8 0 7 2.7 7 6s-3.2 6-7 6h-3V6h3z" />
             <line x1="3" y1="8" x2="7.5" y2="8" />
             <line x1="2.5" y1="12" x2="7.5" y2="12" />
             <line x1="3" y1="16" x2="7.5" y2="16" />
@@ -118,7 +131,7 @@ export const TellTaleBar: React.FC<TellTaleBarProps> = ({
           title="Side Stand / Kickstand Down"
           aria-label={`Kickstand warning ${indicators.kickstand_down ? 'active' : 'off'}`}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">
             <path d="M4 17h16" />
             <path d="M9 17l3-9h5" />
             <path d="M11 17l-2.5 3" />
@@ -133,12 +146,12 @@ export const TellTaleBar: React.FC<TellTaleBarProps> = ({
           title="BMS Critical Fault (QCVN 31:2026)"
           aria-label={`BMS fault indicator ${hasBmsFault ? 'active' : 'off'}`}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect x="3" y="7" width="18" height="12" rx="2" />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">
+            <rect x="3" y="7" width="18" height="12" rx="1" />
             <line x1="7" y1="4" x2="7" y2="7" />
             <line x1="17" y1="4" x2="17" y2="7" />
             <path d="M12 10v3.5" />
-            <circle cx="12" cy="16.2" r="0.6" fill="currentColor" />
+            <line x1="12" y1="16" x2="12" y2="16.2" />
           </svg>
         </div>
 
@@ -150,9 +163,9 @@ export const TellTaleBar: React.FC<TellTaleBarProps> = ({
           title="Low Battery (<15%)"
           aria-label={`Low battery warning ${lowBattery ? 'active' : 'off'}`}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <rect x="2" y="7" width="17" height="10" rx="2" />
-            <line x1="22" y1="10" x2="22" y2="14" />
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">
+            <rect x="2" y="7" width="17" height="10" rx="1" />
+            <line x1="21.5" y1="10" x2="21.5" y2="14" />
             <rect x="5" y="10" width="3" height="4" fill="currentColor" />
           </svg>
         </div>
@@ -165,10 +178,10 @@ export const TellTaleBar: React.FC<TellTaleBarProps> = ({
           title="Edge AI Watchdog / Anomaly Warning"
           aria-label={`AI warning indicator ${aiWarning ? 'active' : 'off'}`}
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">
             <path d="M12 3L2 20h20L12 3z" />
-            <line x1="12" y1="10" x2="12" y2="14" />
-            <circle cx="12" cy="17" r="0.7" fill="currentColor" />
+            <line x1="12" y1="9.5" x2="12" y2="14" />
+            <line x1="12" y1="16.8" x2="12" y2="17" />
           </svg>
         </div>
 
@@ -186,7 +199,7 @@ export const TellTaleBar: React.FC<TellTaleBarProps> = ({
         </div>
       </div>
 
-      {/* Right Utility Controls */}
+      {/* Right: Utility Controls */}
       <div className="telltale-meta-right">
         <button
           id="btn-theme-toggle"
@@ -196,7 +209,8 @@ export const TellTaleBar: React.FC<TellTaleBarProps> = ({
           data-testid="theme-toggle-btn"
           title="Cycle Display Theme: Auto (Lux < 35%) / Night / Day"
         >
-          {resolvedTheme === 'night' ? '☾' : '☀'} {themeLabel}
+          {resolvedTheme === 'night' ? <MoonIcon size={13} /> : <SunIcon size={13} />}
+          <span>{themeLabel}</span>
         </button>
 
         <button
@@ -213,7 +227,17 @@ export const TellTaleBar: React.FC<TellTaleBarProps> = ({
               : 'Open Cockpit Settings'
           }
         >
-          {isMotionLocked ? '🔒 Settings Locked' : '⚙ Settings'}
+          {isMotionLocked ? (
+            <>
+              <LockIcon size={13} />
+              <span>Locked</span>
+            </>
+          ) : (
+            <>
+              <SettingsGearIcon size={13} />
+              <span>Settings</span>
+            </>
+          )}
         </button>
 
         <button
@@ -223,7 +247,8 @@ export const TellTaleBar: React.FC<TellTaleBarProps> = ({
           onClick={onToggleDemoDeck}
           data-testid="demo-deck-toggle-btn"
         >
-          {demoDeckOpen ? 'Hide Sim' : 'Demo Sim'}
+          <SlidersIcon size={13} />
+          <span>{demoDeckOpen ? 'Hide Sim' : 'Demo Sim'}</span>
         </button>
       </div>
     </header>

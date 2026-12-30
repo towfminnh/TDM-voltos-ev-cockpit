@@ -1,5 +1,5 @@
 /**
- * Tab 4 — Vehicle Info & PDPL 2025 Privacy
+ * Tab 4 — Vehicle Info & PDPL 2025 Privacy (TDM Precision Instrument)
  * Displays legal vehicle class per Luật TTATGTĐB 2024, OS/Firmware versions, trip summary,
  * PDPL 2025 privacy consent switches (GET/PUT /api/v1/privacy), and Logout control.
  */
@@ -14,8 +14,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { StatusTag } from '../components/TdmChrome';
 import { ApiError, VoltOsApiClient } from '../services/apiClient';
-import { VOLTOS_COLORS, VOLTOS_RADIUS, VOLTOS_SPACING } from '../theme/theme';
+import { TABULAR_NUMS, TDM_COLORS, TDM_RADIUS, TDM_SPACING } from '../theme/theme';
 import type { AuthSession, PrivacySettings, TelemetrySnapshot } from '../types/voltos';
 
 export interface ProfileScreenProps {
@@ -91,7 +92,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
         diagnostic_sharing_enabled: next.diagnostic_sharing_enabled,
       });
       setPrivacy({ ...saved, offline_ai_only: true });
-      setFeedback('PDPL 2025 privacy preferences synced with VoltOS Core.');
+      setFeedback('PDPL 2025 privacy preferences synced with TDM Core.');
     } catch (err) {
       setErrorMsg(
         err instanceof ApiError ? err.message : 'Unable to sync privacy preferences.'
@@ -111,94 +112,102 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   };
 
   const isMoped = session.vehicle_class === 'ELECTRIC_MOPED';
+  const shaVerified = telemetry?.compliance.profile_sha256_valid !== false;
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Vehicle Info & Privacy</Text>
-      <Text style={styles.subtitle}>Vietnam Legal Compliance & PDPL 2025 Data Governance</Text>
-
-      {/* Legal Vehicle Class Badge (Luật TTATGTĐB 2024) */}
-      <View style={styles.legalCard}>
-        <Text style={styles.sectionLabel}>LUẬT TTATGTĐB 2024 CLASSIFICATION</Text>
-        <View style={styles.legalHeader}>
-          <Text style={styles.legalClassTitle}>
-            {isMoped ? 'ELECTRIC MOPED (Xe gắn máy điện)' : 'ELECTRIC MOTORCYCLE (Xe mô tô điện)'}
-          </Text>
-          <View style={styles.legalBadge}>
-            <Text style={styles.legalBadgeText}>
-              {telemetry?.compliance.profile_sha256_valid !== false ? 'SHA-256 LOCKED' : 'UNVERIFIED'}
-            </Text>
-          </View>
+      {/* Header Band */}
+      <View style={styles.headerBand}>
+        <View>
+          <Text style={styles.eyebrow}>SYSTEM & LEGAL</Text>
+          <Text style={styles.title}>Vehicle & Privacy</Text>
         </View>
+        <StatusTag label="PDPL 2025" tone="teal" withDot />
+      </View>
+
+      {/* Legal Classification Band (Luật TTATGTĐB 2024) */}
+      <View style={styles.legalBand}>
+        <View style={styles.legalHeader}>
+          <Text style={styles.sectionLabelFlush}>LUẬT TTATGTĐB 2024</Text>
+          <StatusTag
+            label={shaVerified ? 'SHA-256 LOCKED' : 'UNVERIFIED'}
+            tone={shaVerified ? 'teal' : 'red'}
+          />
+        </View>
+        <Text style={styles.legalClassTitle}>
+          {isMoped ? 'ELECTRIC MOPED (Xe gắn máy điện)' : 'ELECTRIC MOTORCYCLE (Xe mô tô điện)'}
+        </Text>
         <Text style={styles.legalDetail}>
           {isMoped
-            ? 'Legal Ceiling: ≤ 4,000 W motor power & ≤ 50 km/h speed limit (No A1 license required).'
-            : 'Legal Class: > 4,000 W motor power, max 85 km/h (A1 motorcycle license required).'}
+            ? 'Legal ceiling <= 4,000 W motor power and <= 50 km/h speed limit (No A1 license required).'
+            : 'Legal class > 4,000 W motor power, max 85 km/h (A1 motorcycle license required).'}
         </Text>
         <Text style={styles.legalStandards}>
-          Active Guards: QCVN 14:2024/BGTVT (Speedometer +Bias) • QCVN 31:2026/BXD (BMS Safety) •
-          Nghị định 168/2024 (Motion Lock &gt; 5 km/h)
+          QCVN 14:2024/BGTVT (Speed +Bias) · QCVN 31:2026/BXD (BMS Safety) · Nghị định 168/2024
+          (Motion Lock &gt; 5 km/h)
         </Text>
       </View>
 
-      {/* System & Trip Stats */}
-      <View style={styles.card}>
-        <Text style={styles.sectionLabel}>SYSTEM, FIRMWARE & TRIP SUMMARY</Text>
+      {/* System, Firmware & Trip Hairline Ledger */}
+      <View style={styles.ledgerSection}>
+        <Text style={styles.ledgerHeader}>SYSTEM & TRIP SUMMARY</Text>
         <View style={styles.infoRow}>
-          <Text style={styles.infoKey}>Owner</Text>
+          <Text style={styles.infoKey}>OWNER</Text>
           <Text style={styles.infoVal}>{session.owner_name}</Text>
         </View>
         <View style={styles.infoRow}>
-          <Text style={styles.infoKey}>Vehicle ID</Text>
-          <Text style={styles.infoVal}>{session.vehicle_id}</Text>
+          <Text style={styles.infoKey}>VEHICLE ID</Text>
+          <Text style={styles.infoValMono}>{session.vehicle_id}</Text>
         </View>
         <View style={styles.infoRow}>
           <Text style={styles.infoKey}>VIN</Text>
-          <Text style={styles.infoVal}>{session.vin}</Text>
+          <Text style={styles.infoValMono}>{session.vin}</Text>
         </View>
         <View style={styles.infoRow}>
-          <Text style={styles.infoKey}>VoltOS Embedded Linux</Text>
-          <Text style={styles.infoVal}>v2.4.0-vn (Buildroot ARM64)</Text>
+          <Text style={styles.infoKey}>TDM EMBEDDED OS</Text>
+          <Text style={styles.infoValMono}>v2.4.0-vn (ARM64)</Text>
         </View>
         <View style={styles.infoRow}>
-          <Text style={styles.infoKey}>BMS / VCU Firmware</Text>
-          <Text style={styles.infoVal}>v3.1.2-qcvn31 • ONNX RT 1.19</Text>
+          <Text style={styles.infoKey}>BMS / VCU FIRMWARE</Text>
+          <Text style={styles.infoValMono}>v3.1.2-qcvn31 · ONNX 1.19</Text>
         </View>
         <View style={styles.infoRow}>
-          <Text style={styles.infoKey}>Trip / Total ODO</Text>
-          <Text style={styles.infoVal}>
-            {(telemetry?.vcu.trip_km ?? 14.3).toFixed(1)} km /{' '}
+          <Text style={styles.infoKey}>TRIP / TOTAL ODO</Text>
+          <Text style={styles.infoValMono}>
+            {(telemetry?.vcu.trip_km ?? 14.3).toFixed(1)} /{' '}
             {(telemetry?.vcu.odometer_km ?? 1248.6).toFixed(1)} km
           </Text>
         </View>
-        <View style={styles.infoRow}>
-          <Text style={styles.infoKey}>AI Energy Efficiency</Text>
-          <Text style={styles.infoVal}>
-            {(telemetry?.ai.wh_per_km ?? 28.4).toFixed(1)} Wh/km •{' '}
-            {telemetry?.bms.cycle_count ?? 42} BMS cycles
+        <View style={[styles.infoRow, styles.infoRowLast]}>
+          <Text style={styles.infoKey}>AI EFFICIENCY</Text>
+          <Text style={styles.infoValMono}>
+            {(telemetry?.ai.wh_per_km ?? 28.4).toFixed(1)} Wh/km ·{' '}
+            {telemetry?.bms.cycle_count ?? 42} cyc
           </Text>
         </View>
       </View>
 
-      {/* PDPL 2025 Privacy Switches */}
-      <View style={styles.card}>
-        <View style={styles.privacyHeader}>
-          <Text style={styles.sectionLabel}>PDPL 2025 PRIVACY CONSENT CONTROLS</Text>
-          {saving ? <ActivityIndicator size="small" color={VOLTOS_COLORS.voltGreen} /> : null}
+      {/* PDPL 2025 Privacy Controls */}
+      <View style={styles.ledgerSection}>
+        <View style={styles.privacyHeaderRow}>
+          <Text style={styles.sectionLabelFlush}>PDPL 2025 CONSENT CONTROLS</Text>
+          {saving ? <ActivityIndicator size="small" color={TDM_COLORS.vermilion} /> : null}
         </View>
 
-        <View style={styles.offlineAiNotice}>
-          <Text style={styles.offlineAiTitle}>100% Offline Edge AI Processing (Enforced)</Text>
+        <View style={styles.offlineAiStrip}>
+          <Text style={styles.offlineAiTitle}>ON-DEVICE EDGE AI ENFORCED</Text>
           <Text style={styles.offlineAiDesc}>
-            Range prediction and BMS anomaly detection run strictly on-device via ONNX Runtime. Raw
-            driving behavior never leaves the vehicle without explicit opt-in below.
+            Range prediction and BMS anomaly detection execute locally via ONNX Runtime. Raw
+            telemetry stays on the vehicle unless opted in below.
           </Text>
         </View>
 
         {loading ? (
-          <ActivityIndicator color={VOLTOS_COLORS.voltGreen} />
+          <View style={styles.privacyLoading}>
+            <ActivityIndicator color={TDM_COLORS.vermilion} />
+          </View>
         ) : (
-          <>
+          <View style={styles.switchTable}>
             <View style={styles.switchRow}>
               <View style={styles.switchTextWrap}>
                 <Text style={styles.switchTitle}>GPS Route & Trip History</Text>
@@ -209,11 +218,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <Switch
                 value={privacy.gps_history_enabled}
                 onValueChange={(v) => void handleToggle('gps_history_enabled', v)}
-                trackColor={{ false: VOLTOS_COLORS.border, true: VOLTOS_COLORS.voltGreenBorder }}
+                trackColor={{ false: TDM_COLORS.borderStrong, true: TDM_COLORS.vermilionBorder }}
                 thumbColor={
-                  privacy.gps_history_enabled
-                    ? VOLTOS_COLORS.voltGreen
-                    : VOLTOS_COLORS.textSecondary
+                  privacy.gps_history_enabled ? TDM_COLORS.vermilion : TDM_COLORS.textSecondary
                 }
               />
             </View>
@@ -222,58 +229,61 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <View style={styles.switchTextWrap}>
                 <Text style={styles.switchTitle}>Cloud Telemetry Backup</Text>
                 <Text style={styles.switchHint}>
-                  Allow periodic SOC/ODO sync to AVES cloud when parked on Wi-Fi
+                  Periodic SOC/ODO sync to TDM cloud when parked on Wi-Fi
                 </Text>
               </View>
               <Switch
                 value={privacy.cloud_telemetry_enabled}
                 onValueChange={(v) => void handleToggle('cloud_telemetry_enabled', v)}
-                trackColor={{ false: VOLTOS_COLORS.border, true: VOLTOS_COLORS.voltGreenBorder }}
+                trackColor={{ false: TDM_COLORS.borderStrong, true: TDM_COLORS.vermilionBorder }}
                 thumbColor={
                   privacy.cloud_telemetry_enabled
-                    ? VOLTOS_COLORS.voltGreen
-                    : VOLTOS_COLORS.textSecondary
+                    ? TDM_COLORS.vermilion
+                    : TDM_COLORS.textSecondary
                 }
               />
             </View>
 
-            <View style={styles.switchRow}>
+            <View style={[styles.switchRow, styles.switchRowLast]}>
               <View style={styles.switchTextWrap}>
                 <Text style={styles.switchTitle}>Anonymous BMS Diagnostics</Text>
                 <Text style={styles.switchHint}>
-                  Share anonymized battery thermal/SOH logs to improve EV safety
+                  Share anonymized thermal/SOH logs to improve EV safety
                 </Text>
               </View>
               <Switch
                 value={privacy.diagnostic_sharing_enabled}
                 onValueChange={(v) => void handleToggle('diagnostic_sharing_enabled', v)}
-                trackColor={{ false: VOLTOS_COLORS.border, true: VOLTOS_COLORS.voltGreenBorder }}
+                trackColor={{ false: TDM_COLORS.borderStrong, true: TDM_COLORS.vermilionBorder }}
                 thumbColor={
                   privacy.diagnostic_sharing_enabled
-                    ? VOLTOS_COLORS.voltGreen
-                    : VOLTOS_COLORS.textSecondary
+                    ? TDM_COLORS.vermilion
+                    : TDM_COLORS.textSecondary
                 }
               />
             </View>
-          </>
+          </View>
         )}
 
         {feedback ? <Text style={styles.feedbackText}>{feedback}</Text> : null}
         {errorMsg ? <Text style={styles.errorText}>{errorMsg}</Text> : null}
       </View>
 
-      {/* Logout Button */}
-      <TouchableOpacity
-        style={[styles.logoutBtn, loggingOut && styles.disabledBtn]}
-        onPress={() => void handleLogoutPress()}
-        disabled={loggingOut}
-      >
-        {loggingOut ? (
-          <ActivityIndicator color="#FCA5A5" />
-        ) : (
-          <Text style={styles.logoutText}>REVOKE SESSION & SIGN OUT</Text>
-        )}
-      </TouchableOpacity>
+      {/* Logout Control */}
+      <View style={styles.logoutWrap}>
+        <TouchableOpacity
+          style={[styles.logoutBtn, loggingOut && styles.disabledBtn]}
+          onPress={() => void handleLogoutPress()}
+          disabled={loggingOut}
+          activeOpacity={0.82}
+        >
+          {loggingOut ? (
+            <ActivityIndicator color={TDM_COLORS.isoRedText} />
+          ) : (
+            <Text style={styles.logoutText}>REVOKE SESSION & SIGN OUT</Text>
+          )}
+        </TouchableOpacity>
+      </View>
     </ScrollView>
   );
 };
@@ -281,172 +291,216 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: VOLTOS_COLORS.bg,
+    backgroundColor: TDM_COLORS.bg,
   },
   content: {
-    padding: VOLTOS_SPACING.md,
     paddingBottom: 36,
   },
+  headerBand: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: 14,
+    backgroundColor: TDM_COLORS.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
+  },
+  eyebrow: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.vermilion,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1.3,
+  },
   title: {
-    color: VOLTOS_COLORS.textPrimary,
+    color: TDM_COLORS.textPrimary,
     fontSize: 22,
-    fontWeight: '800',
+    fontWeight: '600',
+    letterSpacing: -0.4,
+    marginTop: 1,
   },
-  subtitle: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 12,
-    marginTop: 2,
-    marginBottom: VOLTOS_SPACING.md,
-  },
-  legalCard: {
-    backgroundColor: VOLTOS_COLORS.evCyanDark,
-    borderColor: VOLTOS_COLORS.evCyan,
-    borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.lg,
-    padding: VOLTOS_SPACING.md,
-    marginBottom: VOLTOS_SPACING.md,
+  legalBand: {
+    backgroundColor: TDM_COLORS.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
+    borderLeftWidth: 3,
+    borderLeftColor: TDM_COLORS.isoBlue,
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: TDM_SPACING.md,
   },
   legalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
     marginBottom: 8,
   },
+  sectionLabelFlush: {
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 1.1,
+  },
   legalClassTitle: {
-    color: VOLTOS_COLORS.white,
+    color: TDM_COLORS.textPrimary,
     fontSize: 15,
-    fontWeight: '800',
-    flex: 1,
-  },
-  legalBadge: {
-    backgroundColor: VOLTOS_COLORS.voltGreenDark,
-    borderColor: VOLTOS_COLORS.voltGreen,
-    borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.pill,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  legalBadgeText: {
-    color: VOLTOS_COLORS.voltGreen,
-    fontSize: 9,
-    fontWeight: '900',
+    fontWeight: '600',
+    marginBottom: 4,
   },
   legalDetail: {
-    color: VOLTOS_COLORS.textPrimary,
+    color: TDM_COLORS.textSecondary,
     fontSize: 12,
     lineHeight: 18,
   },
   legalStandards: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 11,
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
     marginTop: 8,
-    lineHeight: 16,
+    lineHeight: 15,
   },
-  card: {
-    backgroundColor: VOLTOS_COLORS.surface,
-    borderColor: VOLTOS_COLORS.border,
-    borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.lg,
-    padding: VOLTOS_SPACING.md,
-    marginBottom: VOLTOS_SPACING.md,
+  ledgerSection: {
+    paddingTop: TDM_SPACING.md,
   },
-  sectionLabel: {
-    color: VOLTOS_COLORS.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1,
-    marginBottom: 10,
+  ledgerHeader: {
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 1.1,
+    paddingHorizontal: TDM_SPACING.md,
+    marginBottom: 8,
   },
   infoRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: 8,
+    alignItems: 'center',
+    backgroundColor: TDM_COLORS.surface,
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: 11,
     borderTopWidth: 1,
-    borderTopColor: VOLTOS_COLORS.border,
+    borderTopColor: TDM_COLORS.border,
+  },
+  infoRowLast: {
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
   },
   infoKey: {
-    color: VOLTOS_COLORS.textSecondary,
-    fontSize: 12,
+    color: TDM_COLORS.textMuted,
+    fontSize: 10,
+    fontWeight: '600',
+    letterSpacing: 0.9,
   },
   infoVal: {
-    color: VOLTOS_COLORS.textPrimary,
+    color: TDM_COLORS.textPrimary,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
   },
-  privacyHeader: {
+  infoValMono: {
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.textPrimary,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  privacyHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    paddingHorizontal: TDM_SPACING.md,
+    marginBottom: 8,
   },
-  offlineAiNotice: {
-    backgroundColor: VOLTOS_COLORS.voltGreenDark,
-    borderColor: VOLTOS_COLORS.voltGreenBorder,
-    borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.sm,
-    padding: 10,
-    marginBottom: 12,
+  offlineAiStrip: {
+    backgroundColor: TDM_COLORS.sageTealDark,
+    borderTopWidth: 1,
+    borderTopColor: TDM_COLORS.sageTealBorder,
+    borderLeftWidth: 3,
+    borderLeftColor: TDM_COLORS.sageTeal,
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: 11,
   },
   offlineAiTitle: {
-    color: VOLTOS_COLORS.voltGreen,
-    fontSize: 12,
+    ...TABULAR_NUMS,
+    color: TDM_COLORS.sageTeal,
+    fontSize: 10,
     fontWeight: '800',
+    letterSpacing: 0.9,
   },
   offlineAiDesc: {
-    color: VOLTOS_COLORS.textPrimary,
+    color: TDM_COLORS.textPrimary,
     fontSize: 11,
     marginTop: 3,
     lineHeight: 16,
+  },
+  privacyLoading: {
+    paddingVertical: 20,
+    alignItems: 'center',
+    backgroundColor: TDM_COLORS.surface,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: TDM_COLORS.border,
+  },
+  switchTable: {
+    backgroundColor: TDM_COLORS.surface,
   },
   switchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 11,
+    paddingHorizontal: TDM_SPACING.md,
+    paddingVertical: 12,
     borderTopWidth: 1,
-    borderTopColor: VOLTOS_COLORS.border,
+    borderTopColor: TDM_COLORS.border,
+  },
+  switchRowLast: {
+    borderBottomWidth: 1,
+    borderBottomColor: TDM_COLORS.border,
   },
   switchTextWrap: {
     flex: 1,
     paddingRight: 12,
   },
   switchTitle: {
-    color: VOLTOS_COLORS.textPrimary,
+    color: TDM_COLORS.textPrimary,
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   switchHint: {
-    color: VOLTOS_COLORS.textMuted,
+    color: TDM_COLORS.textMuted,
     fontSize: 11,
     marginTop: 2,
   },
   feedbackText: {
-    color: VOLTOS_COLORS.voltGreen,
-    fontSize: 12,
+    color: TDM_COLORS.sageTeal,
+    fontSize: 11,
     fontWeight: '600',
+    paddingHorizontal: TDM_SPACING.md,
     marginTop: 10,
   },
   errorText: {
-    color: '#FCA5A5',
-    fontSize: 12,
+    color: TDM_COLORS.isoRedText,
+    fontSize: 11,
     fontWeight: '600',
+    paddingHorizontal: TDM_SPACING.md,
     marginTop: 10,
   },
+  logoutWrap: {
+    paddingHorizontal: TDM_SPACING.md,
+    marginTop: TDM_SPACING.lg,
+  },
   logoutBtn: {
-    backgroundColor: VOLTOS_COLORS.dangerDark,
-    borderColor: VOLTOS_COLORS.danger,
+    backgroundColor: TDM_COLORS.isoRedDark,
+    borderColor: TDM_COLORS.isoRedBorder,
     borderWidth: 1,
-    borderRadius: VOLTOS_RADIUS.md,
+    borderRadius: TDM_RADIUS.sm,
     paddingVertical: 14,
     alignItems: 'center',
   },
   disabledBtn: {
-    opacity: 0.6,
+    opacity: 0.55,
   },
   logoutText: {
-    color: '#FCA5A5',
-    fontSize: 13,
+    color: TDM_COLORS.isoRedText,
+    fontSize: 11,
     fontWeight: '800',
-    letterSpacing: 0.8,
+    letterSpacing: 1.3,
   },
 });

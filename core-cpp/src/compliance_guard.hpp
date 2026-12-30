@@ -11,10 +11,10 @@ namespace voltos {
  * Enforces Vietnam regulatory invariants (Luật TTATGTĐB 2024, QCVN 14:2024, QCVN 31:2026).
  */
 struct VehicleProfile {
-    std::string vehicle_id = "AVES-VN-2027-0001";
-    std::string vin = "RLVAV2027HN000001";
-    std::string model_name = "AVES Nova S1";
-    std::string manufacturer = "AVES Mobility Vietnam";
+    std::string vehicle_id = "TDM-VN-2027-0001";
+    std::string vin = "RLVTD2027HN000001";
+    std::string model_name = "TDM Nova S1";
+    std::string manufacturer = "TDM Mobility Vietnam";
     std::string vehicle_class = "ELECTRIC_MOPED";
     int legal_max_speed_kmh = 50;
     int legal_max_power_w = 4000;

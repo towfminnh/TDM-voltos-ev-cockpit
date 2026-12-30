@@ -6,6 +6,7 @@ import type {
   SimControlPayload,
   TelemetrySnapshot,
 } from '../types/telemetry';
+import { ChevronLeftIcon, ChevronRightIcon } from './Icons';
 
 export interface DemoControlDeckProps {
   open: boolean;
@@ -125,14 +126,16 @@ export const DemoControlDeck: React.FC<DemoControlDeckProps> = ({
               className={`demo-btn ${ind.left_turn ? 'demo-btn--active' : ''}`}
               onClick={() => void onControl({ left_turn: !ind.left_turn })}
             >
-              ◀ Left
+              <ChevronLeftIcon size={12} />
+              <span>Left</span>
             </button>
             <button
               type="button"
               className={`demo-btn ${ind.right_turn ? 'demo-btn--active' : ''}`}
               onClick={() => void onControl({ right_turn: !ind.right_turn })}
             >
-              Right ▶
+              <span>Right</span>
+              <ChevronRightIcon size={12} />
             </button>
             <button
               type="button"

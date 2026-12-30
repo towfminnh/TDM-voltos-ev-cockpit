@@ -1,6 +1,6 @@
 [Unit]
 Description=VoltOS Core C++17 EV Telemetry, Compliance & Auth Daemon
-Documentation=https://github.com/aves-mobility/voltos-ev-cockpit
+Documentation=https://github.com/tdm-mobility/voltos-ev-cockpit
 After=network.target sys-subsystem-net-devices-vcan0.device
 Wants=network.target
 
