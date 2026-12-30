@@ -75,3 +75,13 @@
   - `TC-E2E-05`: Watchdog detected `voltos_ai` kill (`>3s` → `DEGRADED` linear fallback) and auto-recovered to `LIVE`.
   - `TC-E2E-06`: e-Warranty claim (`CLM-2027-0001`) & PDPL 2025 privacy toggles persisted.
 - **Final Verdict:** **49 / 49 Test Cases PASSED (100%). Verification Loop COMPLETE.**
+
+### Iteration 4 — Objective Production Audit & 500-Request Stress Test (`2026-12-30 06:11 UTC`)
+- **Command:** Python `ThreadPoolExecutor(max_workers=100)` sending 500 burst HTTP `GET /api/v1/health` requests to `voltos_core`.
+- **Measured Result:** `500/500 OK`, `0 FAIL`, total `2934.9 ms`, **`p50 = 22.13 ms`**, **`p95 = 2432.00 ms`**, **`p99 = 2621.86 ms`**, `max = 2704.07 ms`.
+- **Honest Engineering Gaps Identified (MVP vs Production):**
+  1. `core-cpp/src/http_ws_server.cpp`: `accept_loop()` handles HTTP requests synchronously on a single thread with `listen(listen_fd_, 64)` — fine for **1 bike = 1 embedded daemon**, but causes tail-latency spikes (`p95 = 2.4s`) if 500 users hit ONE central instance simultaneously.
+  2. `ws_loop()` holds `ws_mutex_` during blocking `send_all()` and maps `pfds[idx]` against `ws_clients_` across mutex unlock/relock (subtle index-mismatch race under heavy WS churn).
+  3. `/api/v1/sim/control` & `/api/v1/internal/ai-update` bind to `0.0.0.0:8080` without internal token/loopback restriction; no TLS/HTTPS yet; `hmac_secret_` regenerates on reboot; warranty claims are in-memory (no SQLite/PostgreSQL persistence).
+  4. `edge-ai-python` ONNX models are trained on synthetic physics data (`seed=42`), not real road telemetry.
+- **Recommended Scale Path for 500+ Users/Vehicles:** Move fleet API, auth, warranty, and telemetry fan-out to a dedicated cloud backend (Go/FastAPI/Node + MQTT broker + PostgreSQL/TimescaleDB behind Nginx/TLS), keeping `voltos_core` lightweight per-vehicle.
