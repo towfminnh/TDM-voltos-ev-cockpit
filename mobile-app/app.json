@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "VoltOS Companion",
+    "slug": "voltos-companion",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": false,
+    "backgroundColor": "#0A0F14",
+    "splash": {
+      "backgroundColor": "#0A0F14",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "vn.aves.voltos.companion"
+    },
+    "android": {
+      "package": "vn.aves.voltos.companion",
+      "adaptiveIcon": {
+        "backgroundColor": "#0A0F14"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "extra": {
+      "compliance": "QCVN 14:2024 / QCVN 31:2026 / PDPL 2025"
+    }
+  }
+}

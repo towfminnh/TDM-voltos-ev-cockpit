@@ -1,0 +1,65 @@
+services:
+  voltos-core:
+    build:
+      context: .
+      dockerfile: core-cpp/Dockerfile
+    container_name: voltos-core
+    ports:
+      - "8080:8080"
+      - "9555:9555/udp"
+    volumes:
+      - ./config:/app/config:ro
+    command:
+      - "--port"
+      - "8080"
+      - "--softcan-port"
+      - "9555"
+      - "--config-dir"
+      - "/app/config"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/v1/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  voltos-simulator:
+    build:
+      context: ./edge-ai-python
+      dockerfile: Dockerfile
+    container_name: voltos-simulator
+    depends_on:
+      voltos-core:
+        condition: service_healthy
+    ports:
+      - "8090:8090"
+    environment:
+      - SOFTCAN_HOST=voltos-core
+      - SOFTCAN_PORT=9555
+      - SIM_HTTP_PORT=8090
+    command: ["python3", "-m", "voltos_ai.simulator", "--udp-host", "voltos-core", "--udp-port", "9555", "--http-port", "8090"]
+    restart: unless-stopped
+
+  voltos-ai:
+    build:
+      context: ./edge-ai-python
+      dockerfile: Dockerfile
+    container_name: voltos-ai
+    depends_on:
+      voltos-core:
+        condition: service_healthy
+    environment:
+      - CORE_API_URL=http://voltos-core:8080
+    command: ["python3", "-m", "voltos_ai.inference_daemon", "--core-url", "http://voltos-core:8080"]
+    restart: unless-stopped
+
+  cockpit-kiosk:
+    build:
+      context: ./cockpit-kiosk
+      dockerfile: Dockerfile
+    container_name: voltos-kiosk
+    depends_on:
+      - voltos-core
+    ports:
+      - "5173:5173"
+    restart: unless-stopped

@@ -1,0 +1,64 @@
+{
+  "registry_version": "2027.1",
+  "hash_algorithm": "SHA-256",
+  "vehicles": [
+    {
+      "vehicle_id": "AVES-VN-2027-0001",
+      "vin": "RLVAV2027HN000001",
+      "model_name": "AVES Nova S1",
+      "vehicle_class": "ELECTRIC_MOPED",
+      "owner_name": "Nguyễn Minh Anh",
+      "legal_max_speed_kmh": 50,
+      "legal_max_power_w": 4000,
+      "pin_salt": "voltos_salt_0001_2027",
+      "pin_hash": "651083261e943afa1474ea4d1580f07170e041f5a64715e68da2af2bcffd05e9",
+      "warranty": {
+        "frame_no": "AVES-FRM-2027-0001",
+        "motor_no": "AVES-MTR-4KW-0001",
+        "battery_serial": "AVES-LFP-60V-2027-0001",
+        "purchase_date": "2026-06-15",
+        "vehicle_warranty_until": "2029-06-15",
+        "battery_warranty_until": "2031-06-15",
+        "initial_odo_km": 1248.6,
+        "service_history": [
+          {
+            "date": "2026-08-20",
+            "odo_km": 1005.0,
+            "service_center": "AVES Service Center - Hoàn Kiếm, Hà Nội",
+            "summary": "1,000 km first inspection, brake check, BMS cell balancing & firmware update",
+            "technician": "KTV. Lê Hoàng Nam"
+          }
+        ]
+      }
+    },
+    {
+      "vehicle_id": "AVES-VN-2027-0002",
+      "vin": "RLVAV2027HN000002",
+      "model_name": "AVES Nova Pro",
+      "vehicle_class": "ELECTRIC_MOTORCYCLE",
+      "owner_name": "Trần Quốc Bảo",
+      "legal_max_speed_kmh": 85,
+      "legal_max_power_w": 6000,
+      "pin_salt": "voltos_salt_0002_2027",
+      "pin_hash": "0d424b40d9780024d28452925e86dbd80d9adb873eb6f4692eb15e9f9ec95288",
+      "warranty": {
+        "frame_no": "AVES-FRM-2027-0002",
+        "motor_no": "AVES-MTR-6KW-0002",
+        "battery_serial": "AVES-LFP-72V-2027-0002",
+        "purchase_date": "2026-09-01",
+        "vehicle_warranty_until": "2029-09-01",
+        "battery_warranty_until": "2031-09-01",
+        "initial_odo_km": 640.0,
+        "service_history": [
+          {
+            "date": "2026-09-01",
+            "odo_km": 0.0,
+            "service_center": "AVES Flagship Hub - Cầu Giấy, Hà Nội",
+            "summary": "Pre-delivery QCVN inspection & battery activation",
+            "technician": "KTV. Phạm Đức Minh"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "vehicle_id": "AVES-VN-2027-0001",
+  "vin": "RLVAV2027HN000001",
+  "model_name": "AVES Nova S1",
+  "manufacturer": "AVES Mobility Vietnam",
+  "vehicle_class": "ELECTRIC_MOPED",
+  "legal_basis": "Luat TTATGTDB 2024 & QCVN 14:2024/BGTVT",
+  "legal_max_speed_kmh": 50,
+  "legal_max_power_w": 4000,
+  "nominal_range_km": 100.0,
+  "battery_kwh": 2.8,
+  "battery_nominal_v": 60.0,
+  "bms_limits": {
+    "max_pack_temp_c": 55.0,
+    "max_cell_delta_mv": 300,
+    "min_pack_voltage_v": 42.0,
+    "max_pack_voltage_v": 67.2,
+    "max_discharge_current_a": 120.0
+  },
+  "qcvn_speed_bias_factor": 1.03,
+  "motion_lock_speed_kmh": 5.0,
+  "os_version": "VoltOS 1.0.0-embedded",
+  "firmware_version": "VCU-2027.04-QCVN"
+}

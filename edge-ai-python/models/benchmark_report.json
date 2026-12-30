@@ -1,0 +1,71 @@
+{
+  "model_version": "voltos-onnx-v1.0.0",
+  "generated_at_utc": "2026-12-30T05:00:17.812061+00:00",
+  "seed": 42,
+  "onnx_opset": 17,
+  "execution_provider": "CPUExecutionProvider",
+  "dataset_samples_per_model": 15000,
+  "models": {
+    "range_estimator": {
+      "path": "models/range_estimator.onnx",
+      "size_bytes": 7559,
+      "size_kb": 7.38,
+      "features": [
+        "soc_pct",
+        "soh_pct",
+        "ride_mode",
+        "speed_kmh",
+        "throttle_pct",
+        "power_w",
+        "pack_temp_c",
+        "cycle_count"
+      ],
+      "metrics": {
+        "mae_km": 0.8321,
+        "rmse_km": 1.0488,
+        "r2": 0.9976
+      },
+      "targets": {
+        "mae_km_lt": 5.0
+      },
+      "passed": true
+    },
+    "bms_anomaly": {
+      "path": "models/bms_anomaly.onnx",
+      "size_bytes": 7885,
+      "size_kb": 7.7,
+      "features": [
+        "soc_pct",
+        "pack_voltage_v",
+        "pack_current_a",
+        "pack_temp_c",
+        "cell_delta_mv",
+        "soh_pct",
+        "motor_temp_c"
+      ],
+      "metrics": {
+        "accuracy": 0.9997,
+        "precision": 1.0,
+        "recall": 0.999,
+        "f1_score": 0.9995
+      },
+      "targets": {
+        "f1_score_gte": 0.9
+      },
+      "passed": true
+    }
+  },
+  "combined_size_bytes": 15444,
+  "combined_size_mb": 0.0147,
+  "size_target_mb_lt": 5.0,
+  "latency_cpu_combined": {
+    "runs": 500,
+    "mean_ms": 0.0256,
+    "p50_ms": 0.0223,
+    "p95_ms": 0.0338,
+    "p99_ms": 0.072,
+    "max_ms": 0.4724
+  },
+  "latency_target_p95_ms_lt": 10.0,
+  "all_targets_passed": true
+}

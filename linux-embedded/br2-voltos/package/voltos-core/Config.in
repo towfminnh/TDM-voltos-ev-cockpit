@@ -1,0 +1,13 @@
+config BR2_PACKAGE_VOLTOS_CORE
+	bool "voltos-core"
+	depends on BR2_INSTALL_LIBSTDCPP
+	depends on BR2_TOOLCHAIN_HAS_THREADS
+	select BR2_PACKAGE_OPENSSL
+	help
+	  VoltOS C++17 EV Cockpit Core Daemon (voltos_core).
+	  Provides SocketCAN/SoftCAN telemetry ingestion, Vietnam QCVN
+	  14/31 & Luat 2024 compliance guards, Vehicle-ID HMAC-SHA256
+	  authentication, AI watchdog fail-safe, and HTTP/WebSocket hub.
+
+comment "voltos-core needs a toolchain w/ C++, threads"
+	depends on !BR2_INSTALL_LIBSTDCPP || !BR2_TOOLCHAIN_HAS_THREADS
